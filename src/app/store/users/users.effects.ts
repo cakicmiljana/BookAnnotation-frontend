@@ -3,6 +3,7 @@ import { Actions, createEffect, ofType, ROOT_EFFECTS_INIT } from "@ngrx/effects"
 import { Store } from "@ngrx/store";
 import { catchError, filter, map, of, switchMap, take, tap } from "rxjs";
 import { UsersService } from "src/app/services/users.service";
+import { AuthService } from "src/app/services/auth.service";
 import { tokenStorage } from "src/app/auth/token-storage";
 import * as UsersActions from './users.action';
 import { authState } from './users.selector';
@@ -14,7 +15,7 @@ export class UsersEffects {
     this.actions$.pipe(
       ofType(UsersActions.login),
       switchMap(({ username: email, password }) =>
-        this.usersService.login(email, password).pipe(
+        this.authService.login(email, password).pipe(
           map((response) =>
             UsersActions.loginSuccess({
               user: response.user,
@@ -70,6 +71,7 @@ export class UsersEffects {
   constructor(
     private actions$: Actions,
     private store: Store,
+    private authService: AuthService,
     private usersService: UsersService,
     private router: Router
   ) {}

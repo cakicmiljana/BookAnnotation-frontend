@@ -14,7 +14,9 @@ import { Note } from '../../models/note';
 import { Bookmark } from '../../models/bookmark';
 import { ReadingPreferences } from '../../models/reading-preferences';
 import { EditionsService } from '../../services/editions.service';
-import { UsersService } from '../../services/users.service';
+import { PreferencesService } from '../../services/preferences.service';
+import { LibraryService } from '../../services/library.service';
+import { BookmarksService } from '../../services/bookmarks.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { PresentationService } from '../../ui/presentation.service';
 import { TextAnnotator } from '../../helper classes/TextAnnotator';
@@ -75,7 +77,7 @@ export class EditionAnnotatorComponent implements OnInit {
     private annotator = new TextAnnotator();
     private destroyRef = inject(DestroyRef);
     private injector = inject(Injector);
-    constructor(private store: Store<AppState>, private editionsService: EditionsService, private usersService: UsersService, private route: ActivatedRoute, public ui: PresentationService, private snackBar: MatSnackBar) { }
+    constructor(private store: Store<AppState>, private editionsService: EditionsService, private preferencesService: PreferencesService, private libraryService: LibraryService, private bookmarksService: BookmarksService, private route: ActivatedRoute, public ui: PresentationService, private snackBar: MatSnackBar) { }
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
             const mode = params.get('mode');
@@ -95,7 +97,7 @@ export class EditionAnnotatorComponent implements OnInit {
                 return forkJoin({
                     edition: this.editionsService.getEditionById(id),
                     content: this.editionsService.getEditionContent(id),
-                    library: this.editionsService.getLibrary().pipe(catchError(() => of([])))
+                    library: this.libraryService.getLibrary().pipe(catchError(() => of([])))
                 }).pipe(catchError(() => of(null)));
             }),
             takeUntilDestroyed(this.destroyRef)
@@ -172,7 +174,7 @@ export class EditionAnnotatorComponent implements OnInit {
         if (!this.edition)
             return;
         const offset = this.currentPage * this.pageSize;
-        this.editionsService.saveReadingPosition(this.edition.id, offset).subscribe({
+        this.libraryService.saveReadingPosition(this.edition.id, offset).subscribe({
             error: () => console.warn('Could not save the reading position')
         });
     }
@@ -277,7 +279,7 @@ export class EditionAnnotatorComponent implements OnInit {
         this.store.dispatch(NotesActions.saveNote({ editionId: this.edition.id, content: this.noteContent }));
     }
     loadBookmarks(editionId: number): void {
-        this.editionsService.getBookmarks(editionId).subscribe({
+        this.bookmarksService.getBookmarks(editionId).subscribe({
             next: bookmarks => this.bookmarks = bookmarks,
             error: () => this.bookmarks = []
         });
@@ -295,13 +297,13 @@ export class EditionAnnotatorComponent implements OnInit {
         const offset = this.currentPage * this.pageSize;
         const existing = this.bookmarks.find(bookmark => bookmark.offset === offset);
         if (existing) {
-            this.editionsService.deleteBookmark(existing.id).subscribe({
+            this.bookmarksService.deleteBookmark(existing.id).subscribe({
                 next: () => this.bookmarks = this.bookmarks.filter(bookmark => bookmark.id !== existing.id),
                 error: () => this.snackBar.open('Could not remove the bookmark.', 'Close', { duration: 3000 })
             });
         }
         else {
-            this.editionsService.addBookmark(this.edition.id, offset).subscribe({
+            this.bookmarksService.addBookmark(this.edition.id, offset).subscribe({
                 next: bookmark => this.bookmarks = [...this.bookmarks, bookmark],
                 error: () => this.snackBar.open('Could not add the bookmark.', 'Close', { duration: 3000 })
             });
@@ -326,7 +328,7 @@ export class EditionAnnotatorComponent implements OnInit {
         }, { injector: this.injector });
     }
     loadPreferences(): void {
-        this.usersService.getPreferences().subscribe(preferences => {
+        this.preferencesService.getPreferences().subscribe(preferences => {
             this.font = preferences.fontFamily;
             this.fontSize = preferences.fontSize;
             this.lineHeight = preferences.lineHeight;
@@ -344,7 +346,7 @@ export class EditionAnnotatorComponent implements OnInit {
             theme: this.theme,
             showHighlights: this.showHighlights
         };
-        this.usersService.savePreferences(preferences).subscribe({
+        this.preferencesService.savePreferences(preferences).subscribe({
             error: () => this.snackBar.open('Could not save your reading preferences.', 'Close', { duration: 3000 })
         });
     }

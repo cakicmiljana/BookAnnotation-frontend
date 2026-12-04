@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import * as AnnotationsActions from "./annotations.actions";
 import { catchError, map, mergeMap, of, switchMap } from "rxjs";
-import { EditionsService } from "src/app/services/editions.service";
+import { AnnotationsService } from "src/app/services/annotations.service";
 
 @Injectable()
 export class AnnotationsEffects {
@@ -11,7 +11,7 @@ export class AnnotationsEffects {
     this.actions$.pipe(
       ofType(AnnotationsActions.loadAnnotations),
       switchMap(({ editionId }) =>
-        this.editionsService.getAnnotations(editionId).pipe(
+        this.annotationsService.getAnnotations(editionId).pipe(
           map(annotations => AnnotationsActions.loadAnnotationsSuccess({ annotations })),
           catchError(error => of(AnnotationsActions.loadAnnotationsFailure({ error: this.errorMessage(error) })))
         )
@@ -23,7 +23,7 @@ export class AnnotationsEffects {
     this.actions$.pipe(
       ofType(AnnotationsActions.addAnnotation),
       mergeMap(({ editionId, annotation }) =>
-        this.editionsService.addAnnotation(editionId, annotation).pipe(
+        this.annotationsService.addAnnotation(editionId, annotation).pipe(
           map(added => AnnotationsActions.addAnnotationSuccess({ annotation: added })),
           catchError(error => of(AnnotationsActions.addAnnotationFailure({ error: this.errorMessage(error) })))
         )
@@ -35,7 +35,7 @@ export class AnnotationsEffects {
     this.actions$.pipe(
       ofType(AnnotationsActions.updateAnnotation),
       mergeMap(({ id, annotation }) =>
-        this.editionsService.updateAnnotation(id, annotation).pipe(
+        this.annotationsService.updateAnnotation(id, annotation).pipe(
           map(updated => AnnotationsActions.updateAnnotationSuccess({ annotation: updated })),
           catchError(error => of(AnnotationsActions.updateAnnotationFailure({ error: this.errorMessage(error) })))
         )
@@ -47,7 +47,7 @@ export class AnnotationsEffects {
     this.actions$.pipe(
       ofType(AnnotationsActions.deleteAnnotation),
       mergeMap(({ id }) =>
-        this.editionsService.deleteAnnotation(id).pipe(
+        this.annotationsService.deleteAnnotation(id).pipe(
           map(() => AnnotationsActions.deleteAnnotationSuccess({ id })),
           catchError(error => of(AnnotationsActions.deleteAnnotationFailure({ error: this.errorMessage(error) })))
         )
@@ -65,6 +65,6 @@ export class AnnotationsEffects {
 
   constructor(
     private actions$: Actions,
-    private editionsService: EditionsService
+    private annotationsService: AnnotationsService
   ) {}
 }

@@ -7,7 +7,7 @@ import { User } from 'src/app/models/user';
 import { ReadingPreferences } from 'src/app/models/reading-preferences';
 import { AccountUpdateComponent } from '../account-update/account-update.component';
 import { PresentationService } from '../../ui/presentation.service';
-import { UsersService } from '../../services/users.service';
+import { PreferencesService } from '../../services/preferences.service';
 import { logout } from '../../store/users/users.action';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -20,7 +20,7 @@ import { DestroyRef } from '@angular/core';
 })
 export class AccountComponent implements OnInit {
     ui = inject(PresentationService);
-    users = inject(UsersService);
+    preferencesService = inject(PreferencesService);
     router = inject(Router);
     destroyRef = inject(DestroyRef);
     section = 'profile';
@@ -34,7 +34,7 @@ export class AccountComponent implements OnInit {
         this.store.select(selectCurrentUser).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user => {
             this.user = user;
         });
-        this.users.getPreferences().subscribe({
+        this.preferencesService.getPreferences().subscribe({
             next: preferences => this.preferences = preferences,
             error: () => this.preferencesStatus = 'Could not load your preferences'
         });
@@ -51,7 +51,7 @@ export class AccountComponent implements OnInit {
             showHighlights: this.preferences.showHighlights
         };
         this.preferencesStatus = 'Saving…';
-        this.users.savePreferences(preferences).subscribe({
+        this.preferencesService.savePreferences(preferences).subscribe({
             next: () => this.preferencesStatus = 'Saved',
             error: () => this.preferencesStatus = 'Could not save your preferences'
         });

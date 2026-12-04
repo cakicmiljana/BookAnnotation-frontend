@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { switchMap, map, catchError, of } from "rxjs";
 import * as NotesActions from "./notes.actions";
-import { EditionsService } from "src/app/services/editions.service";
+import { NotesService } from "src/app/services/notes.service";
 
 @Injectable()
 export class NotesEffects {
@@ -10,7 +10,7 @@ export class NotesEffects {
     this.actions$.pipe(
       ofType(NotesActions.getNote),
       switchMap(({ editionId }) =>
-        this.editionsService.getNote(editionId).pipe(
+        this.notesService.getNote(editionId).pipe(
           map(note => NotesActions.getNoteSuccess({ note })),
           catchError(() => of(NotesActions.getNoteFailure({ error: 'Could not load the note' })))
         )
@@ -22,7 +22,7 @@ export class NotesEffects {
     this.actions$.pipe(
       ofType(NotesActions.saveNote),
       switchMap(({ editionId, content }) =>
-        this.editionsService.saveNote(editionId, content).pipe(
+        this.notesService.saveNote(editionId, content).pipe(
           map(note => NotesActions.saveNoteSuccess({ note })),
           catchError(() => of(NotesActions.saveNoteFailure({ error: 'Could not save the note' })))
         )
@@ -30,5 +30,5 @@ export class NotesEffects {
     )
   );
 
-  constructor(private actions$: Actions, private editionsService: EditionsService) {}
+  constructor(private actions$: Actions, private notesService: NotesService) {}
 }

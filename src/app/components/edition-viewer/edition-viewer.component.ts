@@ -2,6 +2,8 @@ import { Component, inject, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Edition } from 'src/app/models/edition';
 import { EditionsService } from 'src/app/services/editions.service';
+import { WorksService } from 'src/app/services/works.service';
+import { LibraryService } from 'src/app/services/library.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { VersionUploadComponent } from '../version-upload/version-upload.component';
@@ -22,7 +24,7 @@ export class EditionViewerComponent {
     editionId: number | null = null;
     inLibrary = false;
     dialog = inject(MatDialog);
-    constructor(private editionsService: EditionsService, private versionsService: EditionsService, private route: ActivatedRoute, public ui: PresentationService, private snackBar: MatSnackBar) {
+    constructor(private editionsService: EditionsService, private worksService: WorksService, private libraryService: LibraryService, private route: ActivatedRoute, public ui: PresentationService, private snackBar: MatSnackBar) {
     }
     ngOnInit(): void {
         const workId = this.route.snapshot.paramMap.get("workId");
@@ -41,7 +43,7 @@ export class EditionViewerComponent {
         }
     }
     private loadWork(workId: number): void {
-        this.editionsService.getEditionsOfWork(workId).subscribe({
+        this.worksService.getEditionsOfWork(workId).subscribe({
             next: editions => {
                 if (editions.length === 0) {
                     this.loadError = true;
@@ -63,7 +65,7 @@ export class EditionViewerComponent {
         });
     }
     private checkLibrary(editionId: number): void {
-        this.editionsService.getLibrary().subscribe(library => {
+        this.libraryService.getLibrary().subscribe(library => {
             this.inLibrary = library.some(item => item.id === editionId);
         });
     }
@@ -71,13 +73,13 @@ export class EditionViewerComponent {
         if (!this.edition)
             return;
         if (this.inLibrary) {
-            this.editionsService.removeFromLibrary(this.edition.id).subscribe({
+            this.libraryService.removeFromLibrary(this.edition.id).subscribe({
                 next: () => this.inLibrary = false,
                 error: () => this.snackBar.open('Could not remove the book from your library.', 'Close', { duration: 3000 })
             });
         }
         else {
-            this.editionsService.addToLibrary(this.edition.id).subscribe({
+            this.libraryService.addToLibrary(this.edition.id).subscribe({
                 next: () => this.inLibrary = true,
                 error: () => this.snackBar.open('Could not add the book to your library.', 'Close', { duration: 3000 })
             });
@@ -85,7 +87,7 @@ export class EditionViewerComponent {
     }
     private loadEditions(): void {
         if (this.edition)
-            this.versionsService.getEditionsOfWork(this.edition.workId)
+            this.worksService.getEditionsOfWork(this.edition.workId)
                 .subscribe(v => this.versions = v);
     }
     openVersionUploadDialog() {

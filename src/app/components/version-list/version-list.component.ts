@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { LibraryItem } from 'src/app/models/library-item';
-import { EditionsService } from 'src/app/services/editions.service';
+import { LibraryService } from 'src/app/services/library.service';
 
 @Component({
   selector: 'app-version-list',
@@ -11,7 +11,7 @@ import { EditionsService } from 'src/app/services/editions.service';
 export class VersionListComponent {
   versions: LibraryItem[] | null = null;
 
-  constructor(private service: EditionsService) {
+  constructor(private service: LibraryService) {
 
   }
 

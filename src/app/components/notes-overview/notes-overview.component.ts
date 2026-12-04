@@ -5,6 +5,8 @@ import { Edition } from '../../models/edition';
 import { Note } from '../../models/note';
 import { NotebookAnnotation } from '../../models/annotation';
 import { EditionsService } from '../../services/editions.service';
+import { NotesService } from '../../services/notes.service';
+import { AnnotationsService } from '../../services/annotations.service';
 import { PresentationService } from '../../ui/presentation.service';
 interface NotebookEntry {
     edition: Edition;
@@ -19,12 +21,12 @@ export class NotesOverviewComponent implements OnInit {
     loading = true;
     error = false;
     private destroyRef = inject(DestroyRef);
-    constructor(private editionsService: EditionsService, public ui: PresentationService) { }
+    constructor(private editionsService: EditionsService, private notesService: NotesService, private annotationsService: AnnotationsService, public ui: PresentationService) { }
     ngOnInit(): void {
         forkJoin({
             editions: this.editionsService.getAllEditions(),
-            notes: this.editionsService.getMyNotes(),
-            annotations: this.editionsService.getMyAnnotations()
+            notes: this.notesService.getMyNotes(),
+            annotations: this.annotationsService.getMyAnnotations()
         }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: result => {
                 this.entries = this.buildEntries(result.editions, result.notes, result.annotations);
