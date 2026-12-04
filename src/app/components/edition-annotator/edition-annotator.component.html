@@ -5,9 +5,6 @@
       <button [class.active]="mode === 'read'" (click)="mode = 'read'">
         Read
       </button>
-      <button #searchToggle [class.active]="showSearch && mode === 'read'" [attr.aria-expanded]="showSearch && mode === 'read'" (click)="toggleSearch()">
-        <mat-icon>search</mat-icon>Search this book
-      </button>
       <button [class.active]="mode === 'notes'" (click)="mode = 'notes'">
         Book notes
       </button>
@@ -86,8 +83,6 @@
       </p>
     </aside>
     <div class="reader-main">
-      <app-edition-search *ngIf="showSearch" [hidden]="mode !== 'read'" [text]="fullContent" (matchSelected)="goToMatch($event)" (closed)="closeSearch()">
-      </app-edition-search>
       <section *ngIf="mode === 'notes'" class="notes-workspace">
         <span class="eyebrow">A conversation with the text</span>
         <h1>
@@ -144,8 +139,8 @@
             <mat-icon>close</mat-icon>
           </button>
         </div>
-        <div #readerContent class="book-content" tabindex="0" aria-label="Book text. Select a passage to annotate." [style.font-size.px]="fontSize" [style.line-height]="lineHeight" [style.font-family]="font === 'serif' ? 'var(--serif)' : 'var(--sans)'" (mouseup)="annotateText($event)" (keyup)="annotateText($event)" (touchend)="annotateText($event)">
-          <span *ngFor="let segment of segments; trackBy: trackSegment" [class.annotation]="!!segment.annotation" [class.search-match]="segment.match" [style.background-color]="showHighlights && segment.annotation ? displayColor(segment.annotation.color) : null" [attr.title]="segment.annotation?.comment || null" (click)="updateAnnotation(segment.annotation)">{{ segment.text }}</span>
+        <div class="book-content" tabindex="0" aria-label="Book text. Select a passage to annotate." [style.font-size.px]="fontSize" [style.line-height]="lineHeight" [style.font-family]="font === 'serif' ? 'var(--serif)' : 'var(--sans)'" (mouseup)="annotateText($event)" (keyup)="annotateText($event)" (touchend)="annotateText($event)">
+          <span *ngFor="let segment of segments; trackBy: trackSegment" [class.annotation]="!!segment.annotation" [style.background-color]="showHighlights && segment.annotation ? displayColor(segment.annotation.color) : null" [attr.title]="segment.annotation?.comment || null" (click)="updateAnnotation(segment.annotation)">{{ segment.text }}</span>
         </div>
         <app-empty-state *ngIf="!pageText" title="This edition has no text yet" message="Choose another edition or upload a reading copy.">
         </app-empty-state>

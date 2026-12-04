@@ -40,7 +40,6 @@ import { EmptyStateComponent } from './ui/empty-state.component';
 import { AnnotationFieldsComponent } from './ui/annotation-fields.component';
 import { LibraryViewComponent } from './ui/library-view/library-view.component';
 import { NotesOverviewComponent } from './components/notes-overview/notes-overview.component';
-import { EditionSearchComponent } from './ui/edition-search/edition-search.component';
 @NgModule({ declarations: [
         AppComponent,
         WorkCoverComponent,
@@ -48,7 +47,6 @@ import { EditionSearchComponent } from './ui/edition-search/edition-search.compo
         AnnotationFieldsComponent,
         LibraryViewComponent,
         NotesOverviewComponent,
-        EditionSearchComponent,
         WorkListComponent,
         EditionPreviewComponent,
         WorkPreviewComponent,

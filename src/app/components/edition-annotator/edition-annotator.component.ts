@@ -1,4 +1,4 @@
-import { afterNextRender, Component, DestroyRef, ElementRef, Injector, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,11 +21,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { PresentationService } from '../../ui/presentation.service';
 import { TextAnnotator } from '../../helper classes/TextAnnotator';
 import { ANNOTATION_COLORS } from '../../ui/annotation-fields.component';
-import { TextMatch } from '../../ui/edition-search/text-search';
 interface ReadingSegment {
     text: string;
     annotation?: Annotation;
-    match: boolean;
 }
 @Component({
     selector: 'app-edition-annotator', templateUrl: './edition-annotator.component.html',
@@ -49,7 +47,6 @@ export class EditionAnnotatorComponent implements OnInit {
     selectedEnd = 0;
     selectedAnnotation: Annotation | null = null;
     mode: 'read' | 'notes' = 'read';
-    showSearch = false;
     panel: 'annotations' | 'notes' = 'annotations';
     showPanel = window.matchMedia('(min-width: 801px)').matches;
     showContents = false;
@@ -70,20 +67,15 @@ export class EditionAnnotatorComponent implements OnInit {
     loadError = false;
     loading = true;
     selectionReady = false;
-    activeMatch: TextMatch | null = null;
-    @ViewChild('readerContent') readerContent?: ElementRef<HTMLElement>;
-    @ViewChild('searchToggle') searchToggle?: ElementRef<HTMLButtonElement>;
     colors = ANNOTATION_COLORS;
     private annotator = new TextAnnotator();
     private destroyRef = inject(DestroyRef);
-    private injector = inject(Injector);
     constructor(private store: Store<AppState>, private editionsService: EditionsService, private preferencesService: PreferencesService, private libraryService: LibraryService, private bookmarksService: BookmarksService, private route: ActivatedRoute, public ui: PresentationService, private snackBar: MatSnackBar) { }
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
             const mode = params.get('mode');
             const panel = params.get('panel');
             this.mode = mode === 'notes' ? 'notes' : 'read';
-            this.showSearch = mode === 'search';
             if (panel === 'notes') {
                 this.panel = panel;
                 this.showPanel = true;
@@ -110,7 +102,6 @@ export class EditionAnnotatorComponent implements OnInit {
             this.note = undefined;
             this.currentPage = 0;
             this.editorOpen = false;
-            this.activeMatch = null;
             this.selectionReady = false;
             this.selectedText = '';
             if (!result) {
@@ -187,15 +178,10 @@ export class EditionAnnotatorComponent implements OnInit {
         const annotations = this.allAnnotations.filter(item => item.startOffset < end && item.endOffset > start);
         const boundaries = new Set<number>([start, end]);
         annotations.forEach(item => { boundaries.add(Math.max(start, item.startOffset)); boundaries.add(Math.min(end, item.endOffset)); });
-        if (this.activeMatch) {
-            boundaries.add(Math.max(start, Math.min(end, this.activeMatch.offset)));
-            boundaries.add(Math.max(start, Math.min(end, this.activeMatch.offset + this.activeMatch.length)));
-        }
         const points = [...boundaries].sort((a, b) => a - b);
         return points.slice(0, -1).map((point, i) => ({
             text: this.fullContent.slice(point, points[i + 1]),
-            annotation: annotations.find(item => item.startOffset <= point && item.endOffset > point),
-            match: !!this.activeMatch && point >= this.activeMatch.offset && point < this.activeMatch.offset + this.activeMatch.length
+            annotation: annotations.find(item => item.startOffset <= point && item.endOffset > point)
         }));
     }
     displayColor(color: string): string { return this.colors.find(item => item.value === color)?.swatch || (color === 'lightcoral' ? '#f2dcdc' : color); }
@@ -308,24 +294,6 @@ export class EditionAnnotatorComponent implements OnInit {
                 error: () => this.snackBar.open('Could not add the bookmark.', 'Close', { duration: 3000 })
             });
         }
-    }
-    toggleSearch(): void {
-        if (this.showSearch && this.mode === 'read') { this.closeSearch(); return; }
-        this.mode = 'read';
-        this.showSearch = true;
-    }
-    closeSearch(): void {
-        this.showSearch = false;
-        this.activeMatch = null;
-        this.searchToggle?.nativeElement.focus();
-    }
-    goToMatch(match: TextMatch | null): void {
-        this.activeMatch = match;
-        if (!match) return;
-        this.getPageData({ pageIndex: Math.floor(match.offset / this.pageSize) });
-        afterNextRender(() => {
-            this.readerContent?.nativeElement.querySelector('.search-match')?.scrollIntoView({ block: 'center', behavior: 'auto' });
-        }, { injector: this.injector });
     }
     loadPreferences(): void {
         this.preferencesService.getPreferences().subscribe(preferences => {
