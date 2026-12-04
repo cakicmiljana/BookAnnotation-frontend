@@ -35,4 +35,8 @@ export class EditionsService {
       })
     );
   }
+
+  uploadEdition(formData: FormData): Observable<Edition> {
+    return this.httpClient.post<Edition>(`${environment.apiUrl}/editions`, formData);
+  }
 }
