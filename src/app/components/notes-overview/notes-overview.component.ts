@@ -7,7 +7,7 @@ import { NotebookAnnotation } from '../../models/annotation';
 import { EditionsService } from '../../services/editions.service';
 import { NotesService } from '../../services/notes.service';
 import { AnnotationsService } from '../../services/annotations.service';
-import { PresentationService } from '../../ui/presentation.service';
+import { PresentationService } from '../../services/presentation.service';
 interface NotebookEntry {
     edition: Edition;
     content: string;

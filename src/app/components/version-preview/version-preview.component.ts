@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { Edition } from 'src/app/models/edition';
-import { PresentationService } from '../../ui/presentation.service';
+import { PresentationService } from '../../services/presentation.service';
 @Component({
     selector: 'app-version-preview',
     templateUrl: './version-preview.component.html',

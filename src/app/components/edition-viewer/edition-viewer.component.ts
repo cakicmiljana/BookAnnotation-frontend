@@ -7,7 +7,7 @@ import { LibraryService } from 'src/app/services/library.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { VersionUploadComponent } from '../version-upload/version-upload.component';
-import { PresentationService } from '../../ui/presentation.service';
+import { PresentationService } from '../../services/presentation.service';
 @Component({
     selector: 'app-edition-viewer',
     templateUrl: './edition-viewer.component.html',

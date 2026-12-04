@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { selectIsLoggedIn } from './store/users/users.selector';
-import { PresentationService } from './ui/presentation.service';
+import { PresentationService } from './services/presentation.service';
 @Component({
     selector: 'app-root',
     templateUrl: './app.component.html',

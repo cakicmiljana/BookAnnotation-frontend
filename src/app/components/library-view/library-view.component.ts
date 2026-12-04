@@ -3,8 +3,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { Edition } from '../../models/edition';
 import { Work } from '../../models/work';
-import { PresentationService } from '../presentation.service';
-import { VersionUploadComponent } from '../../components/version-upload/version-upload.component';
+import { PresentationService } from '../../services/presentation.service';
+import { VersionUploadComponent } from '../version-upload/version-upload.component';
 @Component({
     selector: 'app-library-view', standalone: false,
     templateUrl: './library-view.component.html', styleUrls: ['./library-view.component.css', './library-responsive.css']

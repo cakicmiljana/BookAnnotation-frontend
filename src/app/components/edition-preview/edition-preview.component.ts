@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { Edition } from 'src/app/models/edition';
 import { AppState } from 'src/app/store/app.state';
 import { loadEdition } from 'src/app/store/editions/editions.action';
-import { PresentationService } from '../../ui/presentation.service';
+import { PresentationService } from '../../services/presentation.service';
 @Component({
     selector: 'app-edition-preview',
     templateUrl: './edition-preview.component.html',

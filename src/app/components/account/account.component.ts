@@ -6,7 +6,7 @@ import { selectCurrentUser } from 'src/app/store/users/users.selector';
 import { User } from 'src/app/models/user';
 import { ReadingPreferences } from 'src/app/models/reading-preferences';
 import { AccountUpdateComponent } from '../account-update/account-update.component';
-import { PresentationService } from '../../ui/presentation.service';
+import { PresentationService } from '../../services/presentation.service';
 import { PreferencesService } from '../../services/preferences.service';
 import { logout } from '../../store/users/users.action';
 import { Router } from '@angular/router';

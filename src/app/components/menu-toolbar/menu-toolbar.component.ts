@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import { AppState } from 'src/app/store/app.state';
 import { logout } from 'src/app/store/users/users.action';
 import { AccountComponent } from '../account/account.component';
-import { PresentationService } from '../../ui/presentation.service';
+import { PresentationService } from '../../services/presentation.service';
 @Component({
     selector: 'app-menu-toolbar',
     templateUrl: './menu-toolbar.component.html',

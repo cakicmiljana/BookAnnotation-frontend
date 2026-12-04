@@ -18,9 +18,9 @@ import { PreferencesService } from '../../services/preferences.service';
 import { LibraryService } from '../../services/library.service';
 import { BookmarksService } from '../../services/bookmarks.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { PresentationService } from '../../ui/presentation.service';
+import { PresentationService } from '../../services/presentation.service';
 import { TextAnnotator } from '../../helper classes/TextAnnotator';
-import { ANNOTATION_COLORS } from '../../ui/annotation-fields.component';
+import { ANNOTATION_COLORS } from '../annotation-fields/annotation-fields.component';
 interface ReadingSegment {
     text: string;
     annotation?: Annotation;

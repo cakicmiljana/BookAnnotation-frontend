@@ -35,10 +35,10 @@ import { annotationsReducer } from './store/annotations/annotations.reducer';
 import { AnnotationsEffects } from './store/annotations/annotations.effects';
 import { notesReducer } from './store/notes/notes.reducer';
 import { NotesEffects } from './store/notes/notes.effects';
-import { WorkCoverComponent } from './ui/work-cover.component';
-import { EmptyStateComponent } from './ui/empty-state.component';
-import { AnnotationFieldsComponent } from './ui/annotation-fields.component';
-import { LibraryViewComponent } from './ui/library-view/library-view.component';
+import { WorkCoverComponent } from './components/work-cover/work-cover.component';
+import { EmptyStateComponent } from './components/empty-state/empty-state.component';
+import { AnnotationFieldsComponent } from './components/annotation-fields/annotation-fields.component';
+import { LibraryViewComponent } from './components/library-view/library-view.component';
 import { NotesOverviewComponent } from './components/notes-overview/notes-overview.component';
 @NgModule({ declarations: [
         AppComponent,
