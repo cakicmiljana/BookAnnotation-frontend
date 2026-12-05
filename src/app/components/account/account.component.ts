@@ -11,7 +11,6 @@ import { UsersService } from '../../services/users.service';
 import { logout } from '../../store/users/users.action';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DestroyRef } from '@angular/core';
 @Component({
     selector: 'app-account',
     templateUrl: './account.component.html',
@@ -22,19 +21,23 @@ export class AccountComponent implements OnInit {
     preferencesService = inject(PreferencesService);
     usersService = inject(UsersService);
     router = inject(Router);
-    destroyRef = inject(DestroyRef);
+    store = inject(Store<AppState>);
+    dialog = inject(MatDialog);
+    
     section = 'profile';
     preferences: ReadingPreferences | null = null;
     preferencesStatus = '';
     deactivateStatus = '';
     fontSizes = [16, 18, 20, 22, 24, 26, 28, 30];
     user: User | null = null;
-    dialog = inject(MatDialog);
-    store = inject(Store<AppState>);
-    ngOnInit() {
-        this.store.select(selectCurrentUser).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user => {
+
+    constructor() {
+        this.store.select(selectCurrentUser).pipe(takeUntilDestroyed()).subscribe(user => {
             this.user = user;
         });
+    }
+
+    ngOnInit() {
         this.preferencesService.getPreferences().subscribe({
             next: preferences => this.preferences = preferences,
             error: () => this.preferencesStatus = 'Could not load your preferences'
