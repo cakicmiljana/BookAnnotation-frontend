@@ -18,7 +18,6 @@ import { PreferencesService } from '../../services/preferences.service';
 import { LibraryService } from '../../services/library.service';
 import { BookmarksService } from '../../services/bookmarks.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { PresentationService } from '../../services/presentation.service';
 import { TextAnnotator } from '../../helper classes/TextAnnotator';
 import { ANNOTATION_COLORS } from '../annotation-fields/annotation-fields.component';
 interface ReadingSegment {
@@ -70,7 +69,7 @@ export class EditionAnnotatorComponent implements OnInit {
     colors = ANNOTATION_COLORS;
     private annotator = new TextAnnotator();
     private destroyRef = inject(DestroyRef);
-    constructor(private store: Store<AppState>, private editionsService: EditionsService, private preferencesService: PreferencesService, private libraryService: LibraryService, private bookmarksService: BookmarksService, private route: ActivatedRoute, public ui: PresentationService, private snackBar: MatSnackBar) { }
+    constructor(private store: Store<AppState>, private editionsService: EditionsService, private preferencesService: PreferencesService, private libraryService: LibraryService, private bookmarksService: BookmarksService, private route: ActivatedRoute, private snackBar: MatSnackBar) { }
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
             const mode = params.get('mode');

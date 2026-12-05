@@ -4,7 +4,6 @@ import { Store } from '@ngrx/store';
 import { AppState } from 'src/app/store/app.state';
 import { logout } from 'src/app/store/users/users.action';
 import { AccountComponent } from '../account/account.component';
-import { PresentationService } from '../../services/presentation.service';
 @Component({
     selector: 'app-menu-toolbar',
     templateUrl: './menu-toolbar.component.html',
@@ -15,7 +14,7 @@ export class MenuToolbarComponent {
     @Output()
     logoutEvent: EventEmitter<void> = new EventEmitter<void>();
     dialog = inject(MatDialog);
-    constructor(private store: Store<AppState>, public ui: PresentationService) {
+    constructor(private store: Store<AppState>) {
     }
     logout() {
         this.store.dispatch(logout());

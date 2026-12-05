@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { Work } from 'src/app/models/work';
-import { PresentationService } from '../../services/presentation.service';
 @Component({
     selector: 'app-work-preview',
     templateUrl: './work-preview.component.html',
@@ -12,6 +11,4 @@ export class WorkPreviewComponent {
     work!: Work;
     @Input()
     compact = false;
-    constructor(public ui: PresentationService) {
-    }
 }

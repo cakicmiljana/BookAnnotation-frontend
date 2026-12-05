@@ -1,5 +1,5 @@
 <section class="page" *ngIf="edition; else unavailable">
-  <a class="text-link back-link" [routerLink]="ui.link('my-books')"><mat-icon>arrow_back</mat-icon>Back to library</a>
+  <a class="text-link back-link" routerLink="/my-books"><mat-icon>arrow_back</mat-icon>Back to library</a>
   <div class="book-detail-header">
     <app-work-cover [workId]="edition.workId" [title]="edition.work.title" [author]="edition.work.author">
     </app-work-cover>
@@ -15,7 +15,7 @@
         {{ edition.work.description }}
       </p>
       <div class="actions">
-        <a class="button primary" [routerLink]="ui.link('book-annotator', edition.id)">Read this edition<mat-icon>arrow_forward</mat-icon></a>
+        <a class="button primary" [routerLink]="['/book-annotator', edition.id]">Read this edition<mat-icon>arrow_forward</mat-icon></a>
         <button class="button" (click)="toggleLibrary()" [attr.aria-pressed]="inLibrary">
           <mat-icon>{{ inLibrary ? 'bookmark_remove' : 'library_add' }}</mat-icon>{{ inLibrary ? 'Remove from library' : 'Add to library' }}
         </button>
@@ -32,7 +32,7 @@
     <button [class.active]="tab === 'editions'" (click)="tab = 'editions'">
       Editions <span class="small">({{ versions?.length || 0 }})</span>
     </button>
-    <a [routerLink]="ui.link('book-annotator', edition.id)" [queryParams]="{panel: 'notes'}">My book notes<mat-icon>north_east</mat-icon></a>
+    <a [routerLink]="['/book-annotator', edition.id]" [queryParams]="{panel: 'notes'}">My book notes<mat-icon>north_east</mat-icon></a>
   </nav>
   <div *ngIf="tab === 'about'" class="about-layout">
     <article>
@@ -112,6 +112,6 @@
 </section>
 <ng-template #unavailable>
   <app-empty-state [title]="loadError ? 'This book is unavailable' : 'Opening the book…'" [message]="loadError ? 'Return to the collection and choose another edition.' : 'Preparing your reading desk.'">
-    <a class="button" [routerLink]="ui.link('all-books')">Browse the collection</a>
+    <a class="button" routerLink="/all-books">Browse the collection</a>
   </app-empty-state>
 </ng-template>

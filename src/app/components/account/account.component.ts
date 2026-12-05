@@ -6,7 +6,6 @@ import { selectCurrentUser } from 'src/app/store/users/users.selector';
 import { User } from 'src/app/models/user';
 import { ReadingPreferences } from 'src/app/models/reading-preferences';
 import { AccountUpdateComponent } from '../account-update/account-update.component';
-import { PresentationService } from '../../services/presentation.service';
 import { PreferencesService } from '../../services/preferences.service';
 import { UsersService } from '../../services/users.service';
 import { logout } from '../../store/users/users.action';
@@ -20,7 +19,6 @@ import { DestroyRef } from '@angular/core';
     standalone: false
 })
 export class AccountComponent implements OnInit {
-    ui = inject(PresentationService);
     preferencesService = inject(PreferencesService);
     usersService = inject(UsersService);
     router = inject(Router);

@@ -3,7 +3,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { Edition } from '../../models/edition';
 import { Work } from '../../models/work';
-import { PresentationService } from '../../services/presentation.service';
 import { VersionUploadComponent } from '../version-upload/version-upload.component';
 @Component({
     selector: 'app-library-view', standalone: false,
@@ -19,7 +18,7 @@ export class LibraryViewComponent {
     query = '';
     sort = 'title';
     view = 'grid';
-    constructor(public ui: PresentationService, private dialog: MatDialog, private router: Router) { }
+    constructor(private dialog: MatDialog, private router: Router) { }
     get visibleEditions(): Edition[] {
         const query = this.query.toLocaleLowerCase().trim();
         return [...(this.editions || [])].filter(edition => (edition.work.title + ' ' + edition.work.author).toLocaleLowerCase().includes(query))
@@ -46,7 +45,7 @@ export class LibraryViewComponent {
         const dialogRef = this.dialog.open(VersionUploadComponent, { width: '560px', data: { title: '', author: '', language: 'English' } });
         dialogRef.componentInstance.versionUploaded.subscribe(edition => {
             dialogRef.close();
-            this.router.navigate(this.ui.link('book', edition.id));
+            this.router.navigate(['/book', edition.id]);
         });
     }
 }

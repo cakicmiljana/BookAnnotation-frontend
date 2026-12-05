@@ -1,6 +1,6 @@
 <div *ngIf="edition; else readerUnavailable" class="reader-workspace" [class.night]="theme === 'night'" [class.light]="theme === 'light'" [class.focus-mode]="focusMode">
   <header class="reader-toolbar">
-    <a class="reader-back" [routerLink]="ui.link('book', edition.id)" aria-label="Back to book details"><mat-icon>arrow_back</mat-icon></a><span class="toolbar-book">{{ edition.work.title }}</span>
+    <a class="reader-back" [routerLink]="['/book', edition.id]" aria-label="Back to book details"><mat-icon>arrow_back</mat-icon></a><span class="toolbar-book">{{ edition.work.title }}</span>
     <div class="reader-mode-switch">
       <button [class.active]="mode === 'read'" (click)="mode = 'read'">
         Read
@@ -108,7 +108,7 @@
             </button>
           </footer>
         </div>
-        <a class="text-link" [routerLink]="ui.link('notes')"><mat-icon>arrow_back</mat-icon>All book notes</a>
+        <a class="text-link" routerLink="/notes"><mat-icon>arrow_back</mat-icon>All book notes</a>
       </section>
       <section *ngIf="mode === 'read'" class="reading-surface" [class.narrow]="readingWidth === 'narrow'" [class.wide]="readingWidth === 'wide'">
         <div *ngIf="focusMode" class="focus-exit">
@@ -273,6 +273,6 @@
 </div>
 <ng-template #readerUnavailable>
   <app-empty-state [title]="loading ? 'Preparing your reading room…' : 'This edition is unavailable'" [message]="loading ? 'A moment of quiet before the first page.' : 'Return to your library and open another book.'">
-    <a class="button" [routerLink]="ui.link('my-books')">Back to library</a>
+    <a class="button" routerLink="/my-books">Back to library</a>
   </app-empty-state>
 </ng-template>

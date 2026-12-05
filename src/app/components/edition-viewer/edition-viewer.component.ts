@@ -7,7 +7,6 @@ import { LibraryService } from 'src/app/services/library.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { VersionUploadComponent } from '../version-upload/version-upload.component';
-import { PresentationService } from '../../services/presentation.service';
 @Component({
     selector: 'app-edition-viewer',
     templateUrl: './edition-viewer.component.html',
@@ -24,7 +23,7 @@ export class EditionViewerComponent {
     editionId: number | null = null;
     inLibrary = false;
     dialog = inject(MatDialog);
-    constructor(private editionsService: EditionsService, private worksService: WorksService, private libraryService: LibraryService, private route: ActivatedRoute, public ui: PresentationService, private snackBar: MatSnackBar) {
+    constructor(private editionsService: EditionsService, private worksService: WorksService, private libraryService: LibraryService, private route: ActivatedRoute, private snackBar: MatSnackBar) {
     }
     ngOnInit(): void {
         const workId = this.route.snapshot.paramMap.get("workId");

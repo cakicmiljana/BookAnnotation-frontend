@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { Edition } from 'src/app/models/edition';
-import { PresentationService } from '../../services/presentation.service';
 @Component({
     selector: 'app-version-preview',
     templateUrl: './version-preview.component.html',
@@ -10,6 +9,4 @@ import { PresentationService } from '../../services/presentation.service';
 export class VersionPreviewComponent {
     @Input()
     version: Edition | null = null;
-    constructor(public ui: PresentationService) {
-    }
 }
