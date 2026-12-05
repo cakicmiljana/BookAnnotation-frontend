@@ -9,7 +9,6 @@ import { AccountUpdateComponent } from '../account-update/account-update.compone
 import { PreferencesService } from '../../services/preferences.service';
 import { UsersService } from '../../services/users.service';
 import { logout } from '../../store/users/users.action';
-import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
     selector: 'app-account',
@@ -20,7 +19,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class AccountComponent implements OnInit {
     preferencesService = inject(PreferencesService);
     usersService = inject(UsersService);
-    router = inject(Router);
     store = inject(Store<AppState>);
     dialog = inject(MatDialog);
     
@@ -43,6 +41,7 @@ export class AccountComponent implements OnInit {
             error: () => this.preferencesStatus = 'Could not load your preferences'
         });
     }
+
     savePreferences(): void {
         if (!this.preferences)
             return;
@@ -60,6 +59,7 @@ export class AccountComponent implements OnInit {
             error: () => this.preferencesStatus = 'Could not save your preferences'
         });
     }
+
     openUserUpdateDialog() {
         if (!this.user)
             return;
@@ -68,11 +68,16 @@ export class AccountComponent implements OnInit {
             data: { ...this.user }
         });
     }
-    signOut(): void { this.store.dispatch(logout()); this.router.navigate(['/login']); }
+
+    signOut(): void {
+        this.store.dispatch(logout());
+    }
+
     deactivateAccount(): void {
         const confirmed = confirm('Are you sure you want to deactivate your account? You will be signed out.');
         if (!confirmed)
             return;
+        
         this.deactivateStatus = 'Deactivating…';
         this.usersService.deactivateAccount().subscribe({
             next: () => {
