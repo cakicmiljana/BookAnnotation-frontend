@@ -23,4 +23,8 @@ export class UsersService {
   changePassword(currentPassword: string, newPassword: string): Observable<void> {
     return this.httpClient.put<void>(`${environment.apiUrl}/me/password`, { currentPassword, newPassword });
   }
+
+  deactivateAccount(): Observable<void> {
+    return this.httpClient.delete<void>(`${environment.apiUrl}/me`);
+  }
 }

@@ -8,6 +8,7 @@ import { ReadingPreferences } from 'src/app/models/reading-preferences';
 import { AccountUpdateComponent } from '../account-update/account-update.component';
 import { PresentationService } from '../../services/presentation.service';
 import { PreferencesService } from '../../services/preferences.service';
+import { UsersService } from '../../services/users.service';
 import { logout } from '../../store/users/users.action';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,12 +22,14 @@ import { DestroyRef } from '@angular/core';
 export class AccountComponent implements OnInit {
     ui = inject(PresentationService);
     preferencesService = inject(PreferencesService);
+    usersService = inject(UsersService);
     router = inject(Router);
     destroyRef = inject(DestroyRef);
     section = 'profile';
     preferences: ReadingPreferences | null = null;
     preferencesStatus = '';
-    fontSizes = [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+    deactivateStatus = '';
+    fontSizes = [16, 18, 20, 22, 24, 26, 28, 30];
     user: User | null = null;
     dialog = inject(MatDialog);
     store = inject(Store<AppState>);
@@ -65,4 +68,17 @@ export class AccountComponent implements OnInit {
         });
     }
     signOut(): void { this.store.dispatch(logout()); this.router.navigate(['/login']); }
+    deactivateAccount(): void {
+        const confirmed = confirm('Are you sure you want to deactivate your account? You will be signed out.');
+        if (!confirmed)
+            return;
+        this.deactivateStatus = 'Deactivating…';
+        this.usersService.deactivateAccount().subscribe({
+            next: () => {
+                this.deactivateStatus = '';
+                this.signOut();
+            },
+            error: () => this.deactivateStatus = 'Could not deactivate your account'
+        });
+    }
 }

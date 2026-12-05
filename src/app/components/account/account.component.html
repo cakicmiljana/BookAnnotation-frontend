@@ -1,12 +1,11 @@
 <section class="page account-page">
   <header class="page-heading">
     <div>
-      <span class="eyebrow">Make yourself at home</span>
       <h1>
         Your account
       </h1>
       <p>
-        A few details about the person behind the margins.
+        Review or update your account information.
       </p>
     </div>
   </header>
@@ -45,13 +44,12 @@
         </div>
       </article>
       <article *ngIf="section === 'preferences'" class="settings-card panel">
-        <span class="eyebrow">A comfortable page</span>
+        <span class="eyebrow">
+          Choose how every book opens for you.
+        </span>
         <h2>
           Your reading preferences
         </h2>
-        <p class="muted small">
-          Choose how every book opens for you.
-        </p>
         <ng-container *ngIf="preferences">
           <label class="field">
             Reading typeface<select [ngModel]="preferences.fontFamily" (ngModelChange)="preferences.fontFamily = $event; savePreferences()"><option value="serif">Literary serif</option><option value="sans">Clean sans-serif</option></select>
@@ -70,14 +68,24 @@
       <article class="signout-card panel">
         <div>
           <h3>
-            Until the next chapter.
+            Leave reading room
           </h3>
-          <p class="small muted">
-            Sign out of your reading room on this device.
-          </p>
         </div>
         <button class="button" (click)="signOut()">
           Sign out<mat-icon>logout</mat-icon>
+        </button>
+      </article>
+      <article *ngIf="section === 'profile'" class="signout-card panel">
+        <div>
+          <h3>
+            Deactivate account
+          </h3>
+          <p class="small muted" *ngIf="deactivateStatus" role="status">
+            {{ deactivateStatus }}
+          </p>
+        </div>
+        <button class="button danger" (click)="deactivateAccount()">
+          Deactivate<mat-icon>person_off</mat-icon>
         </button>
       </article>
     </div>
