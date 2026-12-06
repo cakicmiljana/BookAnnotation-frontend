@@ -25,3 +25,8 @@ export const selectEditionById = (id: number) =>
         selectEditionEntities,
         (entities) => entities[id]
     );
+export const selectEditionsOfWork = (workId: number) =>
+    createSelector(
+        selectAllEditions,
+        (editions) => editions.filter(edition => edition.workId === workId)
+    );

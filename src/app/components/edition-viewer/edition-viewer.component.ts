@@ -3,12 +3,13 @@ import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
+import { filter, take } from 'rxjs';
 import { Edition } from 'src/app/models/edition';
-import { EditionsService } from 'src/app/services/editions.service';
-import { WorksService } from 'src/app/services/works.service';
 import { AppState } from 'src/app/store/app.state';
 import * as LibraryActions from 'src/app/store/library/library.actions';
 import { selectIsInLibrary } from 'src/app/store/library/library.selector';
+import * as EditionsActions from 'src/app/store/editions/editions.action';
+import { selectEditionById, selectEditionsOfWork } from 'src/app/store/editions/editions.selector';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { VersionUploadComponent } from '../version-upload/version-upload.component';
@@ -29,7 +30,7 @@ export class EditionViewerComponent {
     inLibrary = false;
     dialog = inject(MatDialog);
     private destroyRef = inject(DestroyRef);
-    constructor(private editionsService: EditionsService, private worksService: WorksService, private store: Store<AppState>, private actions$: Actions, private route: ActivatedRoute, private snackBar: MatSnackBar) {
+    constructor(private store: Store<AppState>, private actions$: Actions, private route: ActivatedRoute, private snackBar: MatSnackBar) {
     }
     ngOnInit(): void {
         this.store.dispatch(LibraryActions.loadLibrary());
@@ -49,33 +50,79 @@ export class EditionViewerComponent {
             this.editionId = Number(this.routerId.replace(/^:/, ''));
         }
         if (this.editionId) {
-            this.editionsService.getEditionById(this.editionId)
-                .subscribe({ next: b => { this.edition = b; this.loadEditions(); }, error: () => this.loadError = true });
+            this.loadEdition(this.editionId);
             this.checkLibrary(this.editionId);
         }
     }
-    private loadWork(workId: number): void {
-        this.worksService.getEditionsOfWork(workId).subscribe({
-            next: editions => {
-                if (editions.length === 0) {
-                    this.loadError = true;
+    
+    private loadEdition(id: number): void {
+        this.actions$.pipe(
+            ofType(EditionsActions.loadEditionFailure),
+            filter(action => action.id === id),
+            take(1),
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe(() => this.loadError = true);
+
+        this.watchEdition(id);
+        this.store.dispatch(EditionsActions.loadEdition({ id }));
+    }
+
+    private watchEdition(id: number): void {
+        this.store.select(selectEditionById(id))
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(edition => {
+                if (!edition) {
                     return;
                 }
-                let firstEdition = editions[0];
-                for (const edition of editions) {
-                    if (edition.language === edition.work.originalLanguage) {
-                        firstEdition = edition;
-                        break;
-                    }
+                const isFirstLoad = this.edition === null;
+                this.edition = edition;
+                if (isFirstLoad) {
+                    this.loadVersions(edition.workId);
                 }
-                this.versions = editions;
-                this.edition = firstEdition;
-                this.editionId = firstEdition.id;
-                this.checkLibrary(firstEdition.id);
-            },
-            error: () => this.loadError = true
-        });
+            });
     }
+    
+    private loadWork(workId: number): void {
+        this.actions$.pipe(
+            ofType(EditionsActions.loadEditionsOfWorkFailure),
+            filter(action => action.workId === workId),
+            take(1),
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe(() => this.loadError = true);
+
+        this.actions$.pipe(
+            ofType(EditionsActions.loadEditionsOfWorkSuccess),
+            filter(action => action.workId === workId),
+            take(1),
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe(({ editions }) => {
+            if (editions.length === 0) {
+                this.loadError = true;
+                return;
+            }
+            let firstEdition = editions[0];
+            for (const edition of editions) {
+                if (edition.language === edition.work.originalLanguage) {
+                    firstEdition = edition;
+                    break;
+                }
+            }
+            this.edition = firstEdition;
+            this.editionId = firstEdition.id;
+            this.watchEdition(firstEdition.id);
+            this.checkLibrary(firstEdition.id);
+        });
+
+        this.loadVersions(workId);
+    }
+
+    private loadVersions(workId: number): void {
+        this.store.select(selectEditionsOfWork(workId))
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(editions => this.versions = editions);
+        this.store.dispatch(EditionsActions.loadEditionsOfWork({ workId }));
+    }
+
     private checkLibrary(editionId: number): void {
         this.store.select(selectIsInLibrary(editionId))
             .pipe(takeUntilDestroyed(this.destroyRef))
@@ -92,11 +139,7 @@ export class EditionViewerComponent {
             this.store.dispatch(LibraryActions.addToLibrary({ editionId: this.edition.id }));
         }
     }
-    private loadEditions(): void {
-        if (this.edition)
-            this.worksService.getEditionsOfWork(this.edition.workId)
-                .subscribe(v => this.versions = v);
-    }
+
     openVersionUploadDialog() {
         const dialogRef = this.dialog.open(VersionUploadComponent, {
             width: '560px',
@@ -108,7 +151,6 @@ export class EditionViewerComponent {
             }
         });
         dialogRef.componentInstance.versionUploaded.subscribe(() => {
-            this.loadEditions();
             dialogRef.close();
         });
     }

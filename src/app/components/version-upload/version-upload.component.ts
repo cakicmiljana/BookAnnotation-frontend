@@ -4,6 +4,9 @@ import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Edition } from 'src/app/models/edition';
 import { EditionsService } from 'src/app/services/editions.service';
+import { Store } from '@ngrx/store';
+import { AppState } from 'src/app/store/app.state';
+import { uploadEditionSuccess } from 'src/app/store/editions/editions.action';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -27,7 +30,7 @@ export class VersionUploadComponent {
     fileError = '';
     uploading = false;
     errorMessage = '';
-    constructor(private service: EditionsService, private snackBar: MatSnackBar) {
+    constructor(private service: EditionsService, private store: Store<AppState>, private snackBar: MatSnackBar) {
     }
     ngOnInit() {
         this.workId = this.data?.workId ?? null;
@@ -89,6 +92,7 @@ export class VersionUploadComponent {
                     horizontalPosition: 'center',
                     verticalPosition: 'bottom',
                 });
+                this.store.dispatch(uploadEditionSuccess({ edition }));
                 this.versionUploaded.emit(edition);
             },
             error: (err: HttpErrorResponse) => {
