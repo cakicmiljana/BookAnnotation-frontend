@@ -35,6 +35,8 @@ import { annotationsReducer } from './store/annotations/annotations.reducer';
 import { AnnotationsEffects } from './store/annotations/annotations.effects';
 import { notesReducer } from './store/notes/notes.reducer';
 import { NotesEffects } from './store/notes/notes.effects';
+import { libraryReducer } from './store/library/library.reducer';
+import { LibraryEffects } from './store/library/library.effects';
 import { WorkCoverComponent } from './components/work-cover/work-cover.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 import { LibraryViewComponent } from './components/library-view/library-view.component';
@@ -67,8 +69,8 @@ import { NotesOverviewComponent } from './components/notes-overview/notes-overvi
         FormsModule,
         MatTooltipModule,
         MatSnackBarModule,
-        StoreModule.forRoot({ auth: userReducer, editions: editionsReducer, works: worksReducer, annotations: annotationsReducer, notes: notesReducer }),
-        EffectsModule.forRoot([UsersEffects, EditionsEffects, WorksEffects, AnnotationsEffects, NotesEffects]),
+        StoreModule.forRoot({ auth: userReducer, editions: editionsReducer, works: worksReducer, annotations: annotationsReducer, notes: notesReducer, library: libraryReducer }),
+        EffectsModule.forRoot([UsersEffects, EditionsEffects, WorksEffects, AnnotationsEffects, NotesEffects, LibraryEffects]),
         StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: !isDevMode() })], providers: [provideHttpClient(withInterceptors([authInterceptor]), withInterceptorsFromDi())] })
 export class AppModule {
 }

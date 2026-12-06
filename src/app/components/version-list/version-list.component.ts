@@ -1,6 +1,10 @@
 import { Component } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
 import { LibraryItem } from 'src/app/models/library-item';
-import { LibraryService } from 'src/app/services/library.service';
+import { AppState } from 'src/app/store/app.state';
+import { loadLibrary } from 'src/app/store/library/library.actions';
+import { selectLibrary } from 'src/app/store/library/library.selector';
 
 @Component({
   selector: 'app-version-list',
@@ -9,16 +13,13 @@ import { LibraryService } from 'src/app/services/library.service';
   standalone: false
 })
 export class VersionListComponent {
-  versions: LibraryItem[] | null = null;
+  versions$: Observable<LibraryItem[]>;
 
-  constructor(private service: LibraryService) {
-
+  constructor(private store: Store<AppState>) {
+    this.versions$ = this.store.select(selectLibrary);
   }
 
   ngOnInit(): void {
-    this.service.getLibrary().subscribe({
-      next: library => this.versions = library,
-      error: () => this.versions = []
-    });
+    this.store.dispatch(loadLibrary());
   }
 }

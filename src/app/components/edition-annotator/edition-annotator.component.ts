@@ -2,12 +2,14 @@ import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, forkJoin, of, switchMap } from 'rxjs';
+import { catchError, filter, forkJoin, map, of, switchMap, take } from 'rxjs';
 import { AppState } from '../../store/app.state';
 import { selectAnnotations, selectAnnotationsError } from '../../store/annotations/annotations.selector';
 import * as AnnotationsActions from '../../store/annotations/annotations.actions';
 import { selectNotesState } from '../../store/notes/notes.selector';
 import * as NotesActions from '../../store/notes/notes.actions';
+import * as LibraryActions from '../../store/library/library.actions';
+import { selectLibraryState } from '../../store/library/library.selector';
 import { Edition } from '../../models/edition';
 import { Annotation, AnnotationInput } from '../../models/annotation';
 import { Note } from '../../models/note';
@@ -15,7 +17,6 @@ import { Bookmark } from '../../models/bookmark';
 import { ReadingPreferences } from '../../models/reading-preferences';
 import { EditionsService } from '../../services/editions.service';
 import { PreferencesService } from '../../services/preferences.service';
-import { LibraryService } from '../../services/library.service';
 import { BookmarksService } from '../../services/bookmarks.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TextAnnotator } from '../../helper classes/TextAnnotator';
@@ -71,7 +72,7 @@ export class EditionAnnotatorComponent implements OnInit {
     tags = ANNOTATION_TAGS;
     private annotator = new TextAnnotator();
     private destroyRef = inject(DestroyRef);
-    constructor(private store: Store<AppState>, private editionsService: EditionsService, private preferencesService: PreferencesService, private libraryService: LibraryService, private bookmarksService: BookmarksService, private route: ActivatedRoute, private snackBar: MatSnackBar) { }
+    constructor(private store: Store<AppState>, private editionsService: EditionsService, private preferencesService: PreferencesService,private bookmarksService: BookmarksService, private route: ActivatedRoute, private snackBar: MatSnackBar) { }
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
             const mode = params.get('mode');
@@ -83,6 +84,7 @@ export class EditionAnnotatorComponent implements OnInit {
             }
         });
         this.loadPreferences();
+        this.store.dispatch(LibraryActions.loadLibrary());
         this.route.paramMap.pipe(
             switchMap(params => {
                 this.loading = true;
@@ -90,7 +92,11 @@ export class EditionAnnotatorComponent implements OnInit {
                 return forkJoin({
                     edition: this.editionsService.getEditionById(id),
                     content: this.editionsService.getEditionContent(id),
-                    library: this.libraryService.getLibrary().pipe(catchError(() => of([])))
+                    library: this.store.select(selectLibraryState).pipe(
+                        filter(state => state.loaded || state.error !== null),
+                        take(1),
+                        map(state => state.items)
+                    )
                 }).pipe(catchError(() => of(null)));
             }),
             takeUntilDestroyed(this.destroyRef)
@@ -166,9 +172,7 @@ export class EditionAnnotatorComponent implements OnInit {
         if (!this.edition)
             return;
         const offset = this.currentPage * this.pageSize;
-        this.libraryService.saveReadingPosition(this.edition.id, offset).subscribe({
-            error: () => console.warn('Could not save the reading position')
-        });
+        this.store.dispatch(LibraryActions.saveReadingPosition({ editionId: this.edition.id, offset }));
     }
     get locations(): number[] { return Array.from({ length: this.totalPages }, (_, i) => i); }
     trackSegment(index: number): number { return index; }

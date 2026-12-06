@@ -1,9 +1,14 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, DestroyRef, inject, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Store } from '@ngrx/store';
+import { Actions, ofType } from '@ngrx/effects';
 import { Edition } from 'src/app/models/edition';
 import { EditionsService } from 'src/app/services/editions.service';
 import { WorksService } from 'src/app/services/works.service';
-import { LibraryService } from 'src/app/services/library.service';
+import { AppState } from 'src/app/store/app.state';
+import * as LibraryActions from 'src/app/store/library/library.actions';
+import { selectIsInLibrary } from 'src/app/store/library/library.selector';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { VersionUploadComponent } from '../version-upload/version-upload.component';
@@ -23,9 +28,17 @@ export class EditionViewerComponent {
     editionId: number | null = null;
     inLibrary = false;
     dialog = inject(MatDialog);
-    constructor(private editionsService: EditionsService, private worksService: WorksService, private libraryService: LibraryService, private route: ActivatedRoute, private snackBar: MatSnackBar) {
+    private destroyRef = inject(DestroyRef);
+    constructor(private editionsService: EditionsService, private worksService: WorksService, private store: Store<AppState>, private actions$: Actions, private route: ActivatedRoute, private snackBar: MatSnackBar) {
     }
     ngOnInit(): void {
+        this.store.dispatch(LibraryActions.loadLibrary());
+        this.actions$.pipe(
+            ofType(LibraryActions.addToLibraryFailure, LibraryActions.removeFromLibraryFailure),
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe(({ error }) => {
+            this.snackBar.open(error, 'Close', { duration: 3000 });
+        });
         const workId = this.route.snapshot.paramMap.get("workId");
         if (workId) {
             this.loadWork(Number(workId));
@@ -64,25 +77,19 @@ export class EditionViewerComponent {
         });
     }
     private checkLibrary(editionId: number): void {
-        this.libraryService.getLibrary().subscribe(library => {
-            this.inLibrary = library.some(item => item.id === editionId);
-        });
+        this.store.select(selectIsInLibrary(editionId))
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(inLibrary => this.inLibrary = inLibrary);
     }
-    
+
     toggleLibrary(): void {
         if (!this.edition)
             return;
         if (this.inLibrary) {
-            this.libraryService.removeFromLibrary(this.edition.id).subscribe({
-                next: () => this.inLibrary = false,
-                error: () => this.snackBar.open('Could not remove the book from your library.', 'Close', { duration: 3000 })
-            });
+            this.store.dispatch(LibraryActions.removeFromLibrary({ editionId: this.edition.id }));
         }
         else {
-            this.libraryService.addToLibrary(this.edition.id).subscribe({
-                next: () => this.inLibrary = true,
-                error: () => this.snackBar.open('Could not add the book to your library.', 'Close', { duration: 3000 })
-            });
+            this.store.dispatch(LibraryActions.addToLibrary({ editionId: this.edition.id }));
         }
     }
     private loadEditions(): void {
