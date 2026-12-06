@@ -14,11 +14,14 @@ export class MenuToolbarComponent {
     @Output()
     logoutEvent: EventEmitter<void> = new EventEmitter<void>();
     dialog = inject(MatDialog);
+    
     constructor(private store: Store<AppState>) {
     }
+    
     logout() {
         this.store.dispatch(logout());
     }
+    
     openAccountDialog() {
         this.dialog.open(AccountComponent, {
             width: '400px',

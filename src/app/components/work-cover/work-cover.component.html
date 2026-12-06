@@ -1,0 +1,8 @@
+<div class="cover">
+  <img *ngIf="!failed && workId" [src]="'assets/' + workId + '.jpg'" [alt]="title + ' cover'" (error)="failed = true" loading="lazy">
+  <div *ngIf="failed || !workId" class="fallback-content">
+    <span>THE READING COLLECTION</span>
+    <strong>{{ title || 'Untitled edition' }}</strong>
+    <i>{{ author }}</i>
+  </div>
+</div>

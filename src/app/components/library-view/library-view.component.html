@@ -6,8 +6,8 @@
         {{ personal ? 'Your library' : 'A world between the pages.' }}
       </h1>
     </div>
-    <button class="button primary" (click)="upload()">
-      <mat-icon>add</mat-icon>Upload edition
+    <button class="button primary" [class.upload-button]="personal" (click)="upload()">
+      <mat-icon>add</mat-icon>Upload a new edition
     </button>
   </header>
   <article *ngIf="personal && editions?.length" class="featured panel">
@@ -45,7 +45,7 @@
     <div class="toolbar-options">
       <label *ngIf="personal" class="sort-label">
         Language<select class="sort-select" [(ngModel)]="language" aria-label="Filter editions by language"><option value="">All languages</option><option *ngFor="let item of languages" [value]="item">{{ item }}</option></select>
-      </label>
+      </label> <p></p> <p></p> <p></p>
       <label class="sort-label">
         Sort by<select class="sort-select" [(ngModel)]="sort" aria-label="Sort editions"><option value="title">Title</option><option value="author">Author</option><option value="year">Publication year</option></select>
       </label>
