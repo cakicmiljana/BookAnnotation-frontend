@@ -14,8 +14,10 @@ export class EditionPreviewComponent {
     edition: Edition | null | undefined = null;
     @Input()
     compact = false;
+    
     constructor(private store: Store<AppState>) {
     }
+
     selectEdition(id: number) {
         this.store.dispatch(loadEdition({ id }));
     }

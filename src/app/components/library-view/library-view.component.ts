@@ -18,10 +18,21 @@ export class LibraryViewComponent {
     query = '';
     sort = 'title';
     view = 'grid';
+    language = '';
     constructor(private dialog: MatDialog, private router: Router) { }
+    get languages(): string[] {
+        const languages: string[] = [];
+        for (const edition of this.editions || []) {
+            if (!languages.includes(edition.language)) {
+                languages.push(edition.language);
+            }
+        }
+        return languages.sort();
+    }
     get visibleEditions(): Edition[] {
         const query = this.query.toLocaleLowerCase().trim();
         return [...(this.editions || [])].filter(edition => (edition.work.title + ' ' + edition.work.author).toLocaleLowerCase().includes(query))
+            .filter(edition => this.language === '' || edition.language === this.language)
             .sort((a, b) => this.sort === 'author' ? a.work.author.localeCompare(b.work.author) : this.sort === 'year' ? (a.work.publicationYear ?? 0) - (b.work.publicationYear ?? 0) : a.work.title.localeCompare(b.work.title));
     }
     get visibleWorks(): Work[] {
@@ -40,6 +51,13 @@ export class LibraryViewComponent {
             return this.visibleEditions.length;
         }
         return this.visibleWorks.length;
+    }
+    get isFiltered(): boolean {
+        return this.query !== '' || this.language !== '';
+    }
+    clearFilters(): void {
+        this.query = '';
+        this.language = '';
     }
     upload(): void {
         const dialogRef = this.dialog.open(VersionUploadComponent, { width: '560px', data: { title: '', author: '', language: 'English' } });

@@ -68,6 +68,7 @@ export class EditionViewerComponent {
             this.inLibrary = library.some(item => item.id === editionId);
         });
     }
+    
     toggleLibrary(): void {
         if (!this.edition)
             return;

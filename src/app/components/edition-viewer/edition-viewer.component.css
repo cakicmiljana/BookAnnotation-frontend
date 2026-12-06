@@ -23,6 +23,10 @@
   margin-bottom:18px
 }
 
+.language-label {
+  margin-bottom:18px
+}
+
 .metadata {
   font-size:11px;
   color:var(--muted);

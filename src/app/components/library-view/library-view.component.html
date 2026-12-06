@@ -43,6 +43,9 @@
       </button>
     </label>
     <div class="toolbar-options">
+      <label *ngIf="personal" class="sort-label">
+        Language<select class="sort-select" [(ngModel)]="language" aria-label="Filter editions by language"><option value="">All languages</option><option *ngFor="let item of languages" [value]="item">{{ item }}</option></select>
+      </label>
       <label class="sort-label">
         Sort by<select class="sort-select" [(ngModel)]="sort" aria-label="Sort editions"><option value="title">Title</option><option value="author">Author</option><option value="year">Publication year</option></select>
       </label>
@@ -66,7 +69,7 @@
       </app-work-preview>
     </ng-container>
   </div>
-  <app-empty-state *ngIf="!visibleCount" [title]="query ? 'No books on this shelf' : 'Your library begins here'" [message]="query ? 'Try a different title or author.' : 'Add an edition and start a conversation with the text.'" [action]="query ? 'Clear filter' : 'Upload an edition'" (actionClick)="query ? query = '' : upload()">
+  <app-empty-state *ngIf="!visibleCount" [title]="isFiltered ? 'No books on this shelf' : 'Your library begins here'" [message]="isFiltered ? 'Try a different title, author or language.' : 'Add an edition and start a conversation with the text.'" [action]="isFiltered ? 'Clear filters' : 'Upload an edition'" (actionClick)="isFiltered ? clearFilters() : upload()">
   </app-empty-state>
   <footer class="library-footer">
   </footer>
