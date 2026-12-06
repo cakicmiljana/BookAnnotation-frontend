@@ -128,3 +128,50 @@
   border-top:1px solid var(--line);
   padding-top:18px
 }
+
+.color-picker {
+  border:0;
+  padding:0;
+  margin:0 0 22px;
+  min-width:0
+}
+
+.color-picker legend {
+  font-size:12px;
+  font-weight:500;
+  margin-bottom:12px
+}
+
+.swatches {
+  display:flex;
+  gap:5px;
+  justify-content:space-between
+}
+
+.swatches button {
+  padding:7px 3px;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:5px;
+  min-width:43px;
+  color:var(--muted)
+}
+
+.swatches button.selected {
+  border-color:var(--accent);
+  color:var(--accent)
+}
+
+.swatches span {
+  display:grid;
+  place-items:center;
+  width:27px;
+  height:27px;
+  margin:auto auto 7px;
+  border-radius:50%;
+  color:var(--ink)
+}
+
+.swatches small {
+  font-size:9px
+}

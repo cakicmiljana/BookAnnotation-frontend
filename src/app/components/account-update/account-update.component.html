@@ -1,14 +1,10 @@
 <section class="dialog-content">
   <header class="dialog-heading">
     <div>
-      <span class="eyebrow">The person behind the page</span>
       <h2>
         Edit your profile
       </h2>
     </div>
-    <button class="icon-button" mat-dialog-close aria-label="Close profile editor">
-      <mat-icon>close</mat-icon>
-    </button>
   </header>
   <form #profileForm="ngForm" (ngSubmit)="submitProfile()">
     <label class="field">
@@ -18,9 +14,6 @@
       Email address<input [value]="email" readonly type="email">
     </label>
     <hr class="divider">
-    <p class="small muted">
-      Leave password fields empty to keep your current password.
-    </p>
     <label class="field">
       Current password<input type="password" [(ngModel)]="currentPassword" name="currentPassword" autocomplete="current-password" placeholder="Your current password" [required]="password !== ''">
     </label>

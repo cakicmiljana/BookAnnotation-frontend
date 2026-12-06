@@ -20,22 +20,24 @@ export class AccountUpdateComponent {
     currentPassword = '';
     password: string = "";
     confirmPassword = '';
+
     saving = false;
     errorMessage = '';
+
     constructor(private service: UsersService, private snackBar: MatSnackBar, private store: Store, private dialogRef: MatDialogRef<AccountUpdateComponent>) {
     }
+
     ngOnInit() {
         if (this.data) {
             this.username = this.data.username;
             this.email = this.data.email;
         }
     }
+
     submitProfile(): void {
         if (this.password !== this.confirmPassword)
             return;
-        this.updateUser();
-    }
-    updateUser() {
+
         const usernameChanged = this.username.trim() !== this.data.username;
         const passwordChanged = this.password !== '';
 
@@ -55,7 +57,7 @@ export class AccountUpdateComponent {
         profileRequest.pipe(switchMap(() => passwordRequest)).subscribe({
             next: () => {
                 this.saving = false;
-                this.snackBar.open('You successfully updated your data ✅', 'Close', {
+                this.snackBar.open('You successfully updated your data', 'Close', {
                     duration: 3000,
                     horizontalPosition: 'center',
                     verticalPosition: 'bottom',
@@ -68,6 +70,7 @@ export class AccountUpdateComponent {
             }
         });
     }
+    
     private readError(err: HttpErrorResponse): string {
         const message = err.error?.message;
         if (Array.isArray(message)) {

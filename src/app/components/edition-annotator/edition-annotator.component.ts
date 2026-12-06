@@ -19,7 +19,8 @@ import { LibraryService } from '../../services/library.service';
 import { BookmarksService } from '../../services/bookmarks.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TextAnnotator } from '../../helper classes/TextAnnotator';
-import { ANNOTATION_COLORS } from '../annotation-fields/annotation-fields.component';
+import { ANNOTATION_COLORS } from '../../constants/annotation-colors';
+import { ANNOTATION_TAGS } from '../../constants/annotation-tags';
 interface ReadingSegment {
     text: string;
     annotation?: Annotation;
@@ -67,6 +68,7 @@ export class EditionAnnotatorComponent implements OnInit {
     loading = true;
     selectionReady = false;
     colors = ANNOTATION_COLORS;
+    tags = ANNOTATION_TAGS;
     private annotator = new TextAnnotator();
     private destroyRef = inject(DestroyRef);
     constructor(private store: Store<AppState>, private editionsService: EditionsService, private preferencesService: PreferencesService, private libraryService: LibraryService, private bookmarksService: BookmarksService, private route: ActivatedRoute, private snackBar: MatSnackBar) { }

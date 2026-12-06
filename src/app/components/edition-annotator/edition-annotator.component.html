@@ -187,8 +187,26 @@
             <blockquote class="annotation-quote">
               {{ selectedText }}
             </blockquote>
-            <app-annotation-fields [(color)]="draftColor" [(tag)]="draftTag" [(comment)]="draftComment">
-            </app-annotation-fields>
+            <fieldset class="color-picker">
+              <legend>Highlight color</legend>
+              <div class="swatches">
+                <button *ngFor="let item of colors" type="button" [class.selected]="draftColor === item.value" [attr.aria-pressed]="draftColor === item.value" [attr.aria-label]="item.name" (click)="draftColor = item.value">
+                  <span [style.background]="item.swatch"><mat-icon *ngIf="draftColor === item.value">check</mat-icon></span>
+                  <small>{{ item.name }}</small>
+                </button>
+              </div>
+            </fieldset>
+            <label class="field">
+              Tag
+              <select [(ngModel)]="draftTag">
+                <option value="">No tag</option>
+                <option *ngFor="let item of tags" [value]="item">{{ item | titlecase }}</option>
+              </select>
+            </label>
+            <label class="field">
+              Comment
+              <textarea rows="4" [(ngModel)]="draftComment" placeholder="What does this passage bring to mind?"></textarea>
+            </label>
             <div class="actions spread">
               <button class="button quiet" (click)="editorOpen = false">
                 Cancel
@@ -219,7 +237,7 @@
               {{ annotationError }}
             </p>
             <div class="annotation-filter">
-              <span class="small muted"></span><select [(ngModel)]="tagFilter" aria-label="Filter annotations by tag"><option value="">All tags</option><option *ngFor="let tag of ['important','analysis','quote','definition','question','symbolism','motif','criticism']" [value]="tag">{{ tag | titlecase }}</option></select>
+              <span class="small muted"></span><select [(ngModel)]="tagFilter" aria-label="Filter annotations by tag"><option value="">All tags</option><option *ngFor="let tag of tags" [value]="tag">{{ tag | titlecase }}</option></select>
             </div>
             <article *ngFor="let item of filteredAnnotations" class="annotation-note panel">
               <div class="actions spread">
