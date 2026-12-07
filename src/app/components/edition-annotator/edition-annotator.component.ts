@@ -168,6 +168,15 @@ export class EditionAnnotatorComponent implements OnInit {
             this.saveReadingPosition();
         }
     }
+    goToPart(input: HTMLInputElement): void {
+        const partNumber = Number(input.value);
+        if (!Number.isInteger(partNumber) || partNumber < 1 || partNumber > this.totalPages) {
+            input.value = String(this.currentPage + 1);
+            return;
+        }
+        this.getPageData({ pageIndex: partNumber - 1 });
+        this.mode = 'read';
+    }
     saveReadingPosition(): void {
         if (!this.edition)
             return;

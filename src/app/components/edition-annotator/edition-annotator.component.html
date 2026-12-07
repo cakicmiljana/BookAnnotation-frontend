@@ -79,7 +79,6 @@
         <mat-icon>{{ isBookmarked(location) ? 'bookmark' : 'short_text' }}</mat-icon>Part {{ location + 1 }}<span *ngIf="currentPage === location">Reading</span>
       </button>
       <p class="small muted">
-        Locations follow the source text, independent of font size.
       </p>
     </aside>
     <div class="reader-main">
@@ -151,7 +150,11 @@
           <button class="button quiet" [disabled]="currentPage === 0" (click)="getPageData({pageIndex: currentPage - 1})">
             <mat-icon>arrow_back</mat-icon>Previous
           </button>
-          <span>Part {{ currentPage + 1 }} of {{ totalPages }}</span>
+          <label class="part-search">
+            Part
+            <input #partInput type="number" min="1" [max]="totalPages" [value]="currentPage + 1" (keydown.enter)="goToPart(partInput)" (blur)="goToPart(partInput)" aria-label="Go to part">
+            of {{ totalPages }}
+          </label>
           <button class="button quiet" [disabled]="currentPage + 1 >= totalPages" (click)="getPageData({pageIndex: currentPage + 1})">
             Next<mat-icon>arrow_forward</mat-icon>
           </button>

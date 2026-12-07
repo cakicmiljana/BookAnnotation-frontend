@@ -75,6 +75,37 @@
   font-size:10px
 }
 
+.part-search {
+  display:flex;
+  align-items:center;
+  gap:6px
+}
+
+.part-search input {
+  width:32px;
+  padding:2px 0;
+  font:inherit;
+  text-align:center;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-radius:0;
+  background:transparent;
+  color:var(--ink);
+  -moz-appearance:textfield;
+  appearance:textfield
+}
+
+.part-search input:focus {
+  outline:none;
+  border-bottom-color:var(--accent)
+}
+
+.part-search input::-webkit-outer-spin-button,
+.part-search input::-webkit-inner-spin-button {
+  -webkit-appearance:none;
+  margin:0
+}
+
 .selection-toolbar {
   position:sticky;
   top:90px;
