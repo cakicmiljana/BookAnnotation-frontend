@@ -1,12 +1,15 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { filter, forkJoin, take } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Store } from '@ngrx/store';
 import { Edition } from '../../models/edition';
 import { Note } from '../../models/note';
 import { NotebookAnnotation } from '../../models/annotation';
-import { EditionsService } from '../../services/editions.service';
 import { NotesService } from '../../services/notes.service';
 import { AnnotationsService } from '../../services/annotations.service';
+import { AppState } from '../../store/app.state';
+import * as LibraryActions from '../../store/library/library.actions';
+import { selectLibraryState } from '../../store/library/library.selector';
 interface NotebookEntry {
     edition: Edition;
     content: string;
@@ -19,16 +22,28 @@ export class NotesOverviewComponent implements OnInit {
     tab = 'notes';
     loading = true;
     error = false;
+    
     private destroyRef = inject(DestroyRef);
-    constructor(private editionsService: EditionsService, private notesService: NotesService, private annotationsService: AnnotationsService) { }
+    
+    constructor(private store: Store<AppState>, private notesService: NotesService, private annotationsService: AnnotationsService) { }
+
     ngOnInit(): void {
+        this.store.dispatch(LibraryActions.loadLibrary());
         forkJoin({
-            editions: this.editionsService.getAllEditions(),
+            library: this.store.select(selectLibraryState).pipe(
+                filter(state => state.loaded || state.error !== null),
+                take(1)
+            ),
             notes: this.notesService.getMyNotes(),
             annotations: this.annotationsService.getMyAnnotations()
         }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: result => {
-                this.entries = this.buildEntries(result.editions, result.notes, result.annotations);
+                if (result.library.error) {
+                    this.error = true;
+                    this.loading = false;
+                    return;
+                }
+                this.entries = this.buildEntries(result.library.items, result.notes, result.annotations);
                 this.loading = false;
             },
             error: () => {
@@ -37,6 +52,7 @@ export class NotesOverviewComponent implements OnInit {
             }
         });
     }
+    
     private buildEntries(editions: Edition[], notes: Note[], annotations: NotebookAnnotation[]): NotebookEntry[] {
         const entries: NotebookEntry[] = [];
         for (const edition of editions) {
@@ -50,7 +66,16 @@ export class NotesOverviewComponent implements OnInit {
         }
         return entries;
     }
-    get visibleEntries(): NotebookEntry[] { return this.entries.filter(entry => (entry.edition.work.title + ' ' + entry.edition.work.author + ' ' + entry.content).toLowerCase().includes(this.query.toLowerCase())); }
-    get noteCount(): number { return this.entries.filter(entry => entry.content).length; }
-    get annotationCount(): number { return this.entries.reduce((count, entry) => count + entry.annotations.length, 0); }
+    
+    get visibleEntries(): NotebookEntry[] { 
+        return this.entries.filter(entry => (entry.edition.work.title + ' ' + entry.edition.work.author + ' ' + entry.content).toLowerCase().includes(this.query.toLowerCase())); 
+    }
+    
+    get noteCount(): number { 
+        return this.entries.filter(entry => entry.content).length; 
+    }
+    
+    get annotationCount(): number { 
+        return this.entries.reduce((count, entry) => count + entry.annotations.length, 0); 
+    }
 }

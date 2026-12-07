@@ -2,38 +2,38 @@
   <section class="login-editorial">
     <a class="login-brand" routerLink="/login"><mat-icon>auto_stories</mat-icon>analyzer.</a>
     <div class="editorial-copy">
-      <span class="eyebrow">A space for close reading</span>
+      <span class="eyebrow">Book annotation platform</span>
       <h1>
-        Read closely.<br><i>Think freely.</i>
+        Read, comment, <br><i>annotate</i>
       </h1>
       <p>
-        For the passages that stay with you,<br>and the thoughts they leave behind.
+        Upload books, highlight passages,<br>and keep your notes in one place.
       </p>
     </div>
     <div class="book-composition" aria-hidden="true">
       <img src="assets/2.jpg" alt=""><img src="assets/1.jpg" alt=""><img src="assets/3.jpg" alt="">
     </div>
     <footer>
-      YOUR BOOKS. YOUR THOUGHTS. ROOM TO EXPLORE.
+      LIBRARY. HIGHLIGHTS. NOTES.
     </footer>
   </section>
   <section class="login-form-area">
     <div class="login-form-inner">
-      <span class="eyebrow">Return to your reading room</span>
+      <span class="eyebrow">Sign in</span>
       <h2>
-        Welcome back.
+        Log in to your account
       </h2>
       <p class="muted">
-        Your next thought is waiting in the margins.
+        Enter your username and password to continue.
       </p>
       <form #loginForm="ngForm" (ngSubmit)="loginForm.valid && login()">
         <label class="field">
-          Username<input [(ngModel)]="username" name="username" autocomplete="username" required placeholder="Your username">
+          Username<input [(ngModel)]="username" name="username" autocomplete="username" required placeholder="Enter your username">
         </label>
         <label class="field">
           Password
           <div class="password-input">
-            <input [(ngModel)]="password" name="password" [type]="showPassword ? 'text' : 'password'" autocomplete="current-password" required placeholder="Your password">
+            <input [(ngModel)]="password" name="password" [type]="showPassword ? 'text' : 'password'" autocomplete="current-password" required placeholder="Enter your password">
             <button type="button" class="icon-button" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'" (click)="showPassword = !showPassword">
               <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
@@ -43,12 +43,9 @@
           <mat-icon>error_outline</mat-icon>{{ error }}
         </div>
         <button class="button primary login-submit" type="submit" [disabled]="!loginForm.valid || (loading$ | async)">
-          {{ (loading$ | async) ? 'Signing in…' : 'Enter your reading room' }}<mat-icon>arrow_forward</mat-icon>
+          {{ (loading$ | async) ? 'Logging in…' : 'Log in' }}<mat-icon>arrow_forward</mat-icon>
         </button>
       </form>
-      <p class="login-footnote">
-        Read. Notice. Make it your own.
-      </p>
     </div>
   </section>
 </div>

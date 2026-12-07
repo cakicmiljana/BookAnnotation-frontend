@@ -18,8 +18,10 @@ export class LogInComponent {
     isLoggedIn$ = this.store.select(selectIsLoggedIn);
     loading$ = this.store.select(selectLoading);
     error$ = this.store.select(selectAuthError);
+    
     constructor(private router: Router, private store: Store<AppState>) {
     }
+    
     login() {
         this.store.dispatch(login({ username: this.username, password: this.password }));
     }
