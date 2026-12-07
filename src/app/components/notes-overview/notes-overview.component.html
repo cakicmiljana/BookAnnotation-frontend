@@ -38,6 +38,7 @@
           <p>
             {{ entry.edition.work.author }}
           </p>
+          <span class="edition-label">{{ editionLabel(entry.edition) }}</span>
         </div>
       </div>
       <span class="eyebrow">{{ entry.content ? 'Your book note' : 'An unwritten page' }}</span>
@@ -48,12 +49,13 @@
     </article>
   </div>
   <ng-container *ngIf="!loading && tab === 'annotations'">
-    <section class="annotation-group" *ngFor="let entry of visibleEntries">
+    <section class="annotation-group" *ngFor="let entry of annotatedEntries">
       <h2>
         {{ entry.edition.work.title }}
       </h2>
+      <span class="edition-label">{{ editionLabel(entry.edition) }}</span>
       <div class="annotation-grid">
-        <a *ngFor="let annotation of entry.annotations" class="collected-annotation panel" [routerLink]="['/book-annotator', entry.edition.id]"><span class="chip accent">{{ annotation.tag | titlecase }}</span>
+        <a *ngFor="let annotation of shownAnnotations(entry)" class="collected-annotation panel" [routerLink]="['/book-annotator', entry.edition.id]"><span class="chip accent">{{ annotation.tag | titlecase }}</span>
         <blockquote>
           “{{ annotation.excerpt }}”
         </blockquote>
@@ -62,10 +64,18 @@
         </p>
         <span class="text-link">Return to passage<mat-icon>arrow_forward</mat-icon></span></a>
       </div>
-      <p *ngIf="!entry.annotations.length" class="small muted">
-        No annotations in this edition yet.
-      </p>
+      <div *ngIf="entry.annotations.length > annotationsPageSize" class="annotation-more">
+        <button *ngIf="hiddenAnnotationCount(entry) > 0" class="button" (click)="showMoreAnnotations(entry)">
+          Show more ({{ hiddenAnnotationCount(entry) }} left)
+        </button>
+        <button *ngIf="shownAnnotations(entry).length > annotationsPageSize" class="button quiet" (click)="showLessAnnotations(entry)">
+          Show less
+        </button>
+      </div>
     </section>
+    <p *ngIf="visibleEntries.length && !annotatedEntries.length" class="small muted">
+      No annotations yet.
+    </p>
   </ng-container>
   <app-empty-state *ngIf="loading" title="Opening your notebook…" message="Gathering your thoughts and passages.">
   </app-empty-state>

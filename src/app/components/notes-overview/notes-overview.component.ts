@@ -71,7 +71,49 @@ export class NotesOverviewComponent implements OnInit {
         return this.entries.filter(entry => (entry.edition.work.title + ' ' + entry.edition.work.author + ' ' + entry.content).toLowerCase().includes(this.query.toLowerCase())); 
     }
     
-    get noteCount(): number { 
+    editionLabel(edition: Edition): string {
+        let label = edition.language + ' edition';
+        if (edition.pages) {
+            label = label + ' · ' + edition.pages + ' pages';
+        }
+        if (edition.isbn) {
+            label = label + ' · ISBN ' + edition.isbn;
+        }
+        if (edition.uploadedByMe) {
+            label = label + ' · Your upload';
+        }
+        return label;
+    }
+
+    annotationsPageSize = 6;
+    shownAnnotationCounts: { [editionId: number]: number } = {};
+
+    shownAnnotations(entry: NotebookEntry): NotebookAnnotation[] {
+        let count = this.shownAnnotationCounts[entry.edition.id];
+        if (!count) {
+            count = this.annotationsPageSize;
+        }
+        return entry.annotations.slice(0, count);
+    }
+
+    hiddenAnnotationCount(entry: NotebookEntry): number {
+        return entry.annotations.length - this.shownAnnotations(entry).length;
+    }
+
+    showMoreAnnotations(entry: NotebookEntry): void {
+        const shownCount = this.shownAnnotations(entry).length;
+        this.shownAnnotationCounts[entry.edition.id] = shownCount + this.annotationsPageSize;
+    }
+
+    showLessAnnotations(entry: NotebookEntry): void {
+        this.shownAnnotationCounts[entry.edition.id] = this.annotationsPageSize;
+    }
+
+    get annotatedEntries(): NotebookEntry[] {
+        return this.visibleEntries.filter(entry => entry.annotations.length > 0);
+    }
+
+    get noteCount(): number {
         return this.entries.filter(entry => entry.content).length; 
     }
     

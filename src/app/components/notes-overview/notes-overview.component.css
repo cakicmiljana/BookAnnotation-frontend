@@ -110,7 +110,28 @@
 }
 
 .annotation-group h2 {
-  font-size:25px
+  font-size:25px;
+  margin-bottom:4px
+}
+
+.edition-label {
+  display:block;
+  font-size:11px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-top:6px
+}
+
+.annotation-more {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-top:20px
+}
+
+.annotation-group .edition-label {
+  margin:0 0 18px
 }
 
 .collected-annotation {
