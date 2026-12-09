@@ -43,7 +43,7 @@
         Language<input [(ngModel)]="language" name="language" placeholder="English" required>
       </label>
       <label class="field">
-        ISBN <span class="optional">Optional</span><input [(ngModel)]="isbn" name="isbn" placeholder="Edition ISBN">
+        ISBN (optional)<input [(ngModel)]="isbn" name="isbn" placeholder="Edition ISBN">
       </label>
     </div>
     <p *ngIf="errorMessage" class="status error" role="alert">

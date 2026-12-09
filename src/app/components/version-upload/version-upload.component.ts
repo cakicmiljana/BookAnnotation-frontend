@@ -30,20 +30,24 @@ export class VersionUploadComponent {
     fileError = '';
     uploading = false;
     errorMessage = '';
+    
     constructor(private service: EditionsService, private store: Store<AppState>, private snackBar: MatSnackBar) {
     }
+    
     ngOnInit() {
         this.workId = this.data?.workId ?? null;
         this.title = this.data?.title || '';
         this.author = this.data?.author || '';
         this.language = this.data?.language || 'English';
     }
+    
     onFileSelected(event: Event) {
         const input = event.target as HTMLInputElement;
         if (input.files && input.files.length > 0) {
             this.chooseFile(input.files[0]);
         }
     }
+    
     onDrop(event: DragEvent): void {
         event.preventDefault();
         const file = event.dataTransfer?.files[0];
@@ -51,6 +55,7 @@ export class VersionUploadComponent {
             this.chooseFile(file);
         }
     }
+    
     chooseFile(file: File): void {
         this.file = file;
         this.fileName = file.name;
@@ -65,6 +70,7 @@ export class VersionUploadComponent {
             this.fileError = '';
         }
     }
+
     uploadVersion() {
         if (!this.file)
             return;
@@ -87,7 +93,7 @@ export class VersionUploadComponent {
         this.service.uploadEdition(formData).subscribe({
             next: (edition) => {
                 this.uploading = false;
-                this.snackBar.open('You successfully uploaded a new edition ✅', 'Close', {
+                this.snackBar.open('You successfully uploaded a new edition.', 'Close', {
                     duration: 3000,
                     horizontalPosition: 'center',
                     verticalPosition: 'bottom',
