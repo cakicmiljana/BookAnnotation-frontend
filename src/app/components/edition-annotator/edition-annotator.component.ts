@@ -19,13 +19,14 @@ import { EditionsService } from '../../services/editions.service';
 import { PreferencesService } from '../../services/preferences.service';
 import { BookmarksService } from '../../services/bookmarks.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TextAnnotator } from '../../helper classes/TextAnnotator';
 import { ANNOTATION_COLORS } from '../../constants/annotation-colors';
 import { ANNOTATION_TAGS } from '../../constants/annotation-tags';
+
 interface ReadingSegment {
     text: string;
     annotation?: Annotation;
 }
+
 @Component({
     selector: 'app-edition-annotator', templateUrl: './edition-annotator.component.html',
     styleUrls: ['./edition-annotator.component.css'], standalone: false
@@ -41,6 +42,7 @@ export class EditionAnnotatorComponent implements OnInit {
     currentPage = 0;
     pageSize = 3000;
     totalPages = 0;
+    pageStarts: number[] = [0];
     pageText = '';
     fullContent = '';
     selectedText = '';
@@ -64,16 +66,14 @@ export class EditionAnnotatorComponent implements OnInit {
     draftTag = '';
     draftComment = '';
     confirmDelete = false;
-    loadError = false;
     loading = true;
     selectionReady = false;
     colors = ANNOTATION_COLORS;
     tags = ANNOTATION_TAGS;
-    private annotator = new TextAnnotator();
     private destroyRef = inject(DestroyRef);
-    
-    constructor(private store: Store<AppState>, private editionsService: EditionsService, private preferencesService: PreferencesService,private bookmarksService: BookmarksService, private route: ActivatedRoute, private snackBar: MatSnackBar) { }
-    
+
+    constructor(private store: Store<AppState>, private editionsService: EditionsService, private preferencesService: PreferencesService, private bookmarksService: BookmarksService, private route: ActivatedRoute, private snackBar: MatSnackBar) { }
+
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
             const panel = params.get('panel');
@@ -87,7 +87,7 @@ export class EditionAnnotatorComponent implements OnInit {
         this.route.paramMap.pipe(
             switchMap(params => {
                 this.loading = true;
-                const id = Number((params.get('id') || '').replace(/^:/, ''));
+                const id = Number(params.get('id'));
                 return forkJoin({
                     edition: this.editionsService.getEditionById(id),
                     content: this.editionsService.getEditionContent(id),
@@ -112,18 +112,15 @@ export class EditionAnnotatorComponent implements OnInit {
             this.selectedText = '';
             if (!result) {
                 this.edition = null;
-                this.loadError = true;
                 return;
             }
-            this.loadError = false;
             this.edition = result.edition;
             this.fullContent = result.content;
             this.pageSize = result.edition.pageSize || 3000;
-            this.totalPages = Math.max(1, Math.ceil(this.fullContent.length / this.pageSize));
+            this.buildPageStarts();
             const libraryItem = result.library.find(item => item.id === result.edition.id);
             if (libraryItem) {
-                const savedPage = Math.floor(libraryItem.lastPosition / this.pageSize);
-                this.currentPage = Math.min(savedPage, this.totalPages - 1);
+                this.currentPage = this.getPageForOffset(libraryItem.lastPosition);
             }
             this.setPageText();
             this.saveReadingPosition();
@@ -133,8 +130,7 @@ export class EditionAnnotatorComponent implements OnInit {
         });
 
         this.store.select(selectAnnotations).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(items => {
-            const editionAnnotations = items.filter(item => item.editionId === this.edition?.id);
-            this.allAnnotations = editionAnnotations.map(item => ({ ...item }));
+            this.allAnnotations = items.filter(item => item.editionId === this.edition?.id);
         });
         this.store.select(selectAnnotationsError).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(error => {
             this.annotationError = error;
@@ -155,39 +151,91 @@ export class EditionAnnotatorComponent implements OnInit {
         });
     }
 
-    setPageText(): void { this.pageText = this.fullContent.substring(this.currentPage * this.pageSize, (this.currentPage + 1) * this.pageSize); }
-    
-    getPageData(event: {
-        pageIndex: number;
-        pageSize?: number;
-    }): void {
+    buildPageStarts(): void {
+        this.pageStarts = [0];
+        let start = 0;
+        while (start + this.pageSize < this.fullContent.length) {
+            let end = start + this.pageSize;
+            while (end > start && !this.isSpace(this.fullContent[end - 1])) {
+                end--;
+            }
+            if (end === start) {
+                end = start + this.pageSize;
+            }
+            this.pageStarts.push(end);
+            start = end;
+        }
+        this.totalPages = this.pageStarts.length;
+    }
+
+    isSpace(character: string): boolean {
+        return /\s/.test(character);
+    }
+
+    getPageStart(page: number): number {
+        return this.pageStarts[page];
+    }
+
+    getPageEnd(page: number): number {
+        if (page + 1 < this.pageStarts.length) {
+            return this.pageStarts[page + 1];
+        }
+        return this.fullContent.length;
+    }
+
+    getPageForOffset(offset: number): number {
+        for (let page = this.pageStarts.length - 1; page > 0; page--) {
+            if (this.pageStarts[page] <= offset) {
+                return page;
+            }
+        }
+        return 0;
+    }
+
+    isOffsetOnPage(offset: number, page: number): boolean {
+        return offset >= this.getPageStart(page) && offset < this.getPageEnd(page);
+    }
+
+    setPageText(): void {
+        const start = this.getPageStart(this.currentPage);
+        const end = this.getPageEnd(this.currentPage);
+        this.pageText = this.fullContent.substring(start, end);
+    }
+
+    goToPage(pageIndex: number): void {
         const previousPage = this.currentPage;
-        this.pageSize = event.pageSize ?? this.pageSize;
-        this.totalPages = Math.max(1, Math.ceil(this.fullContent.length / this.pageSize));
-        this.currentPage = Math.max(0, Math.min(this.totalPages - 1, event.pageIndex));
+        this.currentPage = Math.max(0, Math.min(this.totalPages - 1, pageIndex));
         this.setPageText();
         this.selectionReady = false;
         if (this.currentPage !== previousPage) {
             this.saveReadingPosition();
         }
     }
-    
+
     goToPart(input: HTMLInputElement): void {
         const partNumber = Number(input.value);
         if (!Number.isInteger(partNumber) || partNumber < 1 || partNumber > this.totalPages) {
             input.value = String(this.currentPage + 1);
             return;
         }
-        this.getPageData({ pageIndex: partNumber - 1 });
+        this.goToPage(partNumber - 1);
     }
-    
+
     saveReadingPosition(): void {
-        if (!this.edition)
+        if (!this.edition) {
             return;
-        const offset = this.currentPage * this.pageSize;
+        }
+        const offset = this.getPageStart(this.currentPage);
         this.store.dispatch(LibraryActions.saveReadingPosition({ editionId: this.edition.id, offset }));
     }
-    get locations(): number[] { return Array.from({ length: this.totalPages }, (_, i) => i); }
+
+    get locations(): number[] {
+        const locations: number[] = [];
+        for (let i = 0; i < this.totalPages; i++) {
+            locations.push(i);
+        }
+        return locations;
+    }
 
     get contentsVisible(): boolean {
         return this.showContents && !this.focusMode;
@@ -196,44 +244,87 @@ export class EditionAnnotatorComponent implements OnInit {
     get studyPanelVisible(): boolean {
         return this.showPanel && !this.focusMode;
     }
-    
-    trackSegment(index: number): number { return index; }
-    get filteredAnnotations(): Annotation[] { return this.allAnnotations.filter(item => !this.tagFilter || item.tag === this.tagFilter); }
+
+    trackSegment(index: number): number {
+        return index;
+    }
+
+    get filteredAnnotations(): Annotation[] {
+        if (!this.tagFilter) {
+            return this.allAnnotations;
+        }
+        return this.allAnnotations.filter(item => item.tag === this.tagFilter);
+    }
+
     get segments(): ReadingSegment[] {
-        const start = this.currentPage * this.pageSize;
+        const start = this.getPageStart(this.currentPage);
         const end = start + this.pageText.length;
         const annotations = this.allAnnotations.filter(item => item.startOffset < end && item.endOffset > start);
+
         const boundaries = new Set<number>([start, end]);
-        annotations.forEach(item => { boundaries.add(Math.max(start, item.startOffset)); boundaries.add(Math.min(end, item.endOffset)); });
+        for (const item of annotations) {
+            boundaries.add(Math.max(start, item.startOffset));
+            boundaries.add(Math.min(end, item.endOffset));
+        }
         const points = [...boundaries].sort((a, b) => a - b);
-        return points.slice(0, -1).map((point, i) => ({
-            text: this.fullContent.slice(point, points[i + 1]),
-            annotation: annotations.find(item => item.startOffset <= point && item.endOffset > point)
-        }));
+
+        const segments: ReadingSegment[] = [];
+        for (let i = 0; i < points.length - 1; i++) {
+            const point = points[i];
+            segments.push({
+                text: this.fullContent.slice(point, points[i + 1]),
+                annotation: annotations.find(item => item.startOffset <= point && item.endOffset > point)
+            });
+        }
+        return segments;
     }
-    
-    displayColor(color: string): string { return this.colors.find(item => item.value === color)?.swatch || (color === 'lightcoral' ? '#f2dcdc' : color); }
-    
-    excerpt(annotation: Annotation): string { return this.fullContent.slice(annotation.startOffset, annotation.endOffset); }
-    
+
+    displayColor(color: string): string {
+        const knownColor = this.colors.find(item => item.value === color);
+        if (knownColor) {
+            return knownColor.swatch;
+        }
+        if (color === 'lightcoral') {
+            return '#f2dcdc';
+        }
+        return color;
+    }
+
+    excerpt(annotation: Annotation): string {
+        return this.fullContent.slice(annotation.startOffset, annotation.endOffset);
+    }
+
     annotateText(event: Event): void {
         const selection = window.getSelection();
         const container = event.currentTarget as HTMLElement;
-        if (!selection || selection.isCollapsed || !selection.rangeCount)
+        if (!selection || selection.isCollapsed || !selection.rangeCount) {
             return;
+        }
         const range = selection.getRangeAt(0);
-        if (!container.contains(range.startContainer) || !container.contains(range.endContainer))
+        if (!container.contains(range.startContainer) || !container.contains(range.endContainer)) {
             return;
+        }
+        const pageStart = this.getPageStart(this.currentPage);
         this.selectedText = selection.toString();
-        this.selectedStart = this.annotator.getOffset(container, range.startContainer, range.startOffset) + this.currentPage * this.pageSize;
-        this.selectedEnd = this.annotator.getOffset(container, range.endContainer, range.endOffset) + this.currentPage * this.pageSize;
+        this.selectedStart = this.getOffset(container, range.startContainer, range.startOffset) + pageStart;
+        this.selectedEnd = this.getOffset(container, range.endContainer, range.endOffset) + pageStart;
         this.selectionReady = !!this.selectedText.trim();
     }
-    
-    annotationDialog(text: string, start: number, end: number): void {
-        this.selectedText = text;
-        this.selectedStart = start;
-        this.selectedEnd = end;
+
+    private getOffset(root: Node, node: Node, offset: number): number {
+        let chars = 0;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const current = walker.currentNode;
+            if (current === node) {
+                return chars + offset;
+            }
+            chars += current.textContent?.length ?? 0;
+        }
+        return chars;
+    }
+
+    openNewAnnotation(): void {
         this.selectedAnnotation = null;
         this.draftComment = '';
         this.draftTag = '';
@@ -243,7 +334,7 @@ export class EditionAnnotatorComponent implements OnInit {
         this.showPanel = true;
         this.selectionReady = false;
     }
-    
+
     edit(annotation: Annotation): void {
         this.selectedAnnotation = annotation;
         this.selectedText = this.excerpt(annotation);
@@ -256,15 +347,25 @@ export class EditionAnnotatorComponent implements OnInit {
         this.confirmDelete = false;
         this.panel = 'annotations';
         this.showPanel = true;
-        this.getPageData({ pageIndex: Math.floor(annotation.startOffset / this.pageSize) });
+        this.goToPage(this.getPageForOffset(annotation.startOffset));
     }
-    
-    updateAnnotation(annotation: Annotation | undefined): void { if (annotation && window.getSelection()?.isCollapsed !== false)
-        this.edit(annotation); }
+
+    onHighlightClick(annotation: Annotation | undefined): void {
+        if (!annotation) {
+            return;
+        }
+        const selection = window.getSelection();
+        const isSelectingText = selection !== null && !selection.isCollapsed;
+        if (isSelectingText) {
+            return;
+        }
+        this.edit(annotation);
+    }
 
     saveAnnotation(): void {
-        if (!this.edition)
+        if (!this.edition) {
             return;
+        }
         const annotation: AnnotationInput = {
             startOffset: this.selectedStart,
             endOffset: this.selectedEnd,
@@ -281,7 +382,7 @@ export class EditionAnnotatorComponent implements OnInit {
         this.editorOpen = false;
         this.selectionReady = false;
     }
-    
+
     deleteAnnotation(): void {
         if (this.selectedAnnotation) {
             this.store.dispatch(AnnotationsActions.deleteAnnotation({ id: this.selectedAnnotation.id }));
@@ -289,37 +390,41 @@ export class EditionAnnotatorComponent implements OnInit {
         this.editorOpen = false;
         this.confirmDelete = false;
     }
-    
+
     onNoteChange(text: string): void {
         this.noteContent = text;
         this.noteStatus = 'Unsaved changes';
     }
-    
+
     saveNote(): void {
-        if (!this.edition)
+        if (!this.edition) {
             return;
+        }
         this.noteStatus = 'Saving…';
         this.store.dispatch(NotesActions.saveNote({ editionId: this.edition.id, content: this.noteContent }));
     }
-    
+
     loadBookmarks(editionId: number): void {
         this.bookmarksService.getBookmarks(editionId).subscribe({
             next: bookmarks => this.bookmarks = bookmarks,
             error: () => this.bookmarks = []
         });
     }
+
     get bookmarked(): boolean {
         return this.isBookmarked(this.currentPage);
     }
+
     isBookmarked(location: number): boolean {
-        const offset = location * this.pageSize;
-        return this.bookmarks.some(bookmark => bookmark.offset === offset);
+        return this.bookmarks.some(bookmark => this.isOffsetOnPage(bookmark.offset, location));
     }
+
     toggleBookmark(): void {
-        if (!this.edition)
+        if (!this.edition) {
             return;
-        const offset = this.currentPage * this.pageSize;
-        const existing = this.bookmarks.find(bookmark => bookmark.offset === offset);
+        }
+        const offset = this.getPageStart(this.currentPage);
+        const existing = this.bookmarks.find(bookmark => this.isOffsetOnPage(bookmark.offset, this.currentPage));
         if (existing) {
             this.bookmarksService.deleteBookmark(existing.id).subscribe({
                 next: () => this.bookmarks = this.bookmarks.filter(bookmark => bookmark.id !== existing.id),
@@ -333,7 +438,7 @@ export class EditionAnnotatorComponent implements OnInit {
             });
         }
     }
-    
+
     loadPreferences(): void {
         this.preferencesService.getPreferences().subscribe(preferences => {
             this.font = preferences.fontFamily;
@@ -344,7 +449,7 @@ export class EditionAnnotatorComponent implements OnInit {
             this.showHighlights = preferences.showHighlights;
         });
     }
-    
+
     savePreferences(): void {
         const preferences: ReadingPreferences = {
             fontFamily: this.font,
@@ -358,14 +463,17 @@ export class EditionAnnotatorComponent implements OnInit {
             error: () => this.snackBar.open('Could not save your reading preferences.', 'Close', { duration: 3000 })
         });
     }
+
     changeFontSize(step: number): void {
         this.fontSize = this.fontSize + step;
         this.savePreferences();
     }
+
     setTheme(theme: string): void {
         this.theme = theme;
         this.savePreferences();
     }
+
     resetAppearance(): void {
         this.fontSize = 21;
         this.lineHeight = 1.85;

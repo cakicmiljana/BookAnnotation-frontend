@@ -64,7 +64,7 @@
   <div class="reader-layout" [class.with-contents]="contentsVisible" [class.with-panel]="studyPanelVisible">
     <aside *ngIf="contentsVisible" class="contents-panel">
       <span class="eyebrow">Reading locations</span>
-      <button *ngFor="let location of locations" [class.active]="currentPage === location" (click)="getPageData({pageIndex: location})">
+      <button *ngFor="let location of locations" [class.active]="currentPage === location" (click)="goToPage(location)">
         <mat-icon>{{ isBookmarked(location) ? 'bookmark' : 'short_text' }}</mat-icon>Part {{ location + 1 }}<span *ngIf="currentPage === location">Reading</span>
       </button>
     </aside>
@@ -91,7 +91,7 @@
           <div class="selection-colors">
             <span *ngFor="let color of colors" [style.background]="color.swatch"></span>
           </div>
-          <button class="text-link" (mousedown)="$event.preventDefault()" (click)="annotationDialog(selectedText, selectedStart, selectedEnd)">
+          <button class="text-link" (mousedown)="$event.preventDefault()" (click)="openNewAnnotation()">
             <mat-icon>edit_note</mat-icon>Annotate
           </button>
           <button class="icon-button" (click)="selectionReady = false" aria-label="Close selection tools">
@@ -99,7 +99,7 @@
           </button>
         </div>
         <div class="book-content" tabindex="0" aria-label="Book text. Select a passage to annotate." [style.font-size.px]="fontSize" [style.line-height]="lineHeight" [style.font-family]="font === 'serif' ? 'var(--serif)' : 'var(--sans)'" (mouseup)="annotateText($event)" (keyup)="annotateText($event)" (touchend)="annotateText($event)">
-          <span *ngFor="let segment of segments; trackBy: trackSegment" [class.annotation]="!!segment.annotation" [style.background-color]="showHighlights && segment.annotation ? displayColor(segment.annotation.color) : null" [attr.title]="segment.annotation?.comment || null" (click)="updateAnnotation(segment.annotation)">{{ segment.text }}</span>
+          <span *ngFor="let segment of segments; trackBy: trackSegment" [class.annotation]="!!segment.annotation" [style.background-color]="showHighlights && segment.annotation ? displayColor(segment.annotation.color) : null" [attr.title]="segment.annotation?.comment || null" (click)="onHighlightClick(segment.annotation)">{{ segment.text }}</span>
         </div>
         <app-empty-state *ngIf="!pageText" title="This edition has no text yet" message="Choose another edition or upload a reading copy.">
         </app-empty-state>
@@ -107,7 +107,7 @@
           <span></span><mat-icon>auto_stories</mat-icon><span></span>
         </div>
         <footer class="reader-pagination">
-          <button class="button quiet" [disabled]="currentPage === 0" (click)="getPageData({pageIndex: currentPage - 1})">
+          <button class="button quiet" [disabled]="currentPage === 0" (click)="goToPage(currentPage - 1)">
             <mat-icon>arrow_back</mat-icon>Previous
           </button>
           <label class="part-search">
@@ -115,7 +115,7 @@
             <input #partInput type="number" min="1" [max]="totalPages" [value]="currentPage + 1" (keydown.enter)="goToPart(partInput)" (blur)="goToPart(partInput)" aria-label="Go to part">
             of {{ totalPages }}
           </label>
-          <button class="button quiet" [disabled]="currentPage + 1 >= totalPages" (click)="getPageData({pageIndex: currentPage + 1})">
+          <button class="button quiet" [disabled]="currentPage + 1 >= totalPages" (click)="goToPage(currentPage + 1)">
             Next<mat-icon>arrow_forward</mat-icon>
           </button>
         </footer>
