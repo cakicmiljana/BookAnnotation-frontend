@@ -1,14 +1,6 @@
 <div *ngIf="edition; else readerUnavailable" class="reader-workspace" [class.night]="theme === 'night'" [class.light]="theme === 'light'" [class.focus-mode]="focusMode">
   <header class="reader-toolbar">
     <a class="reader-back" [routerLink]="['/book', edition.id]" aria-label="Back to book details"><mat-icon>arrow_back</mat-icon></a><span class="toolbar-book">{{ edition.work.title }}</span>
-    <div class="reader-mode-switch">
-      <button [class.active]="mode === 'read'" (click)="mode = 'read'">
-        Read
-      </button>
-      <button [class.active]="mode === 'notes'" (click)="mode = 'notes'">
-        Book notes
-      </button>
-    </div>
     <div class="reader-tools">
       <button class="icon-button" [class.active]="showContents" (click)="showContents = !showContents" aria-label="Toggle reading locations" [attr.aria-expanded]="showContents" matTooltip="Table of contents">
         <mat-icon>format_list_bulleted</mat-icon>
@@ -69,47 +61,15 @@
       Reset defaults
     </button>
   </section>
-  <div class="reader-layout" [class.with-contents]="showContents && !focusMode" [class.with-panel]="showPanel && !focusMode && mode === 'read'">
-    <aside *ngIf="showContents && !focusMode" class="contents-panel">
+  <div class="reader-layout" [class.with-contents]="contentsVisible" [class.with-panel]="studyPanelVisible">
+    <aside *ngIf="contentsVisible" class="contents-panel">
       <span class="eyebrow">Reading locations</span>
-    <!-- <div class="contents-heading">
-        Table of contents
-      </div> -->
-      <button *ngFor="let location of locations" [class.active]="currentPage === location" (click)="getPageData({pageIndex: location}); mode = 'read'">
+      <button *ngFor="let location of locations" [class.active]="currentPage === location" (click)="getPageData({pageIndex: location})">
         <mat-icon>{{ isBookmarked(location) ? 'bookmark' : 'short_text' }}</mat-icon>Part {{ location + 1 }}<span *ngIf="currentPage === location">Reading</span>
       </button>
-      <p class="small muted">
-      </p>
     </aside>
     <div class="reader-main">
-      <section *ngIf="mode === 'notes'" class="notes-workspace">
-        <span class="eyebrow">A conversation with the text</span>
-        <h1>
-          Your book notes
-        </h1>
-        <p class="muted">
-          {{ edition.work.title }} · {{ edition.work.author }}
-        </p>
-        <div class="notes-editor panel">
-          <div class="actions spread">
-            <h3>
-              Thoughts in the margins
-            </h3>
-          </div>
-          <label class="sr-only" for="full-note">
-            Book note
-          </label>
-          <textarea id="full-note" [ngModel]="noteContent" (ngModelChange)="onNoteChange($event)" placeholder="Gather a thought, follow a theme, make a connection…"></textarea>
-          <footer class="actions spread">
-            <span class="preview-label" role="status">{{ noteStatus }}</span>
-            <button class="button primary" (click)="saveNote()">
-              <mat-icon>check</mat-icon>Save note
-            </button>
-          </footer>
-        </div>
-        <a class="text-link" routerLink="/notes"><mat-icon>arrow_back</mat-icon>All book notes</a>
-      </section>
-      <section *ngIf="mode === 'read'" class="reading-surface" [class.narrow]="readingWidth === 'narrow'" [class.wide]="readingWidth === 'wide'">
+      <section class="reading-surface" [class.narrow]="readingWidth === 'narrow'" [class.wide]="readingWidth === 'wide'">
         <div *ngIf="focusMode" class="focus-exit">
           <button class="button" (click)="focusMode = false">
             <mat-icon>fullscreen_exit</mat-icon>Leave focus mode
@@ -161,7 +121,7 @@
         </footer>
       </section>
     </div>
-    <aside *ngIf="showPanel && !focusMode && mode === 'read'" class="study-panel">
+    <aside *ngIf="studyPanelVisible" class="study-panel">
       <header class="study-heading">
         <h2>
           In the margins
@@ -240,7 +200,7 @@
               {{ annotationError }}
             </p>
             <div class="annotation-filter">
-              <span class="small muted"></span><select [(ngModel)]="tagFilter" aria-label="Filter annotations by tag"><option value="">All tags</option><option *ngFor="let tag of tags" [value]="tag">{{ tag | titlecase }}</option></select>
+              <select [(ngModel)]="tagFilter" aria-label="Filter annotations by tag"><option value="">All tags</option><option *ngFor="let tag of tags" [value]="tag">{{ tag | titlecase }}</option></select>
             </div>
             <article *ngFor="let item of filteredAnnotations" class="annotation-note panel">
               <div class="actions spread">
@@ -284,9 +244,9 @@
               Save note
             </button>
           </div>
-          <button class="text-link" (click)="mode = 'notes'">
-            Open writing view<mat-icon>north_east</mat-icon>
-          </button>
+          <a class="text-link" routerLink="/notes">
+            All book notes<mat-icon>north_east</mat-icon>
+          </a>
         </section>
       </div>
     </aside>
