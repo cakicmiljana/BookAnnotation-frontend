@@ -375,6 +375,18 @@
   font-size:17px!important
 }
 
+.sidebar-note.unsaved {
+  border:1px solid #c0392b!important
+}
+
+.sidebar-note.saved {
+  border:1px solid #3f8f5a!important
+}
+
+.note-actions {
+  justify-content:flex-end
+}
+
 .color-picker {
   border:0;
   padding:0;

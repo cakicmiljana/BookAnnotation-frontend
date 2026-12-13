@@ -1,25 +1,21 @@
 import { createReducer, on } from "@ngrx/store";
 import * as NotesActions from "./notes.actions";
+import * as UsersActions from "../users/users.action";
 import { initialNotesState } from "./notes.state";
-import { Note } from "src/app/models/note";
-
-function putNote(notes: Note[], note: Note): Note[] {
-  const otherNotes = notes.filter(n => n.editionId !== note.editionId);
-  return [...otherNotes, note];
-}
 
 export const notesReducer = createReducer(
   initialNotesState,
 
   on(NotesActions.getNote, (state) => ({
     ...state,
+    notes: [],
     loading: true,
     error: null
   })),
 
   on(NotesActions.getNoteSuccess, (state, { note }) => ({
     ...state,
-    notes: note ? putNote(state.notes, note) : state.notes,
+    notes: note ? [note] : [],
     loading: false
   })),
 
@@ -31,7 +27,7 @@ export const notesReducer = createReducer(
 
   on(NotesActions.saveNoteSuccess, (state, { note }) => ({
     ...state,
-    notes: putNote(state.notes, note),
+    notes: [note],
     saving: false
   })),
 
@@ -40,5 +36,7 @@ export const notesReducer = createReducer(
     loading: false,
     saving: false,
     error
-  }))
+  })),
+
+  on(UsersActions.logout, () => initialNotesState)
 );

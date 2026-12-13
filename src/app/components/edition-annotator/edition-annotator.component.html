@@ -220,10 +220,9 @@
         </ng-container>
         <section *ngIf="panel === 'notes'">
           <label class="field">
-            <span class="sr-only">Write your book note</span><textarea class="sidebar-note" rows="13" [ngModel]="noteContent" (ngModelChange)="onNoteChange($event)" placeholder="Share your thoughts about this passage..."></textarea>
+            <span class="sr-only">Write your book note</span><textarea class="sidebar-note" rows="13" [class.unsaved]="noteUnsaved" [class.saved]="!noteUnsaved" [(ngModel)]="noteContent" placeholder="Share your thoughts about this passage..."></textarea>
           </label>
-          <div class="actions spread">
-            <span class="preview-label" role="status">{{ noteStatus }}</span>
+          <div class="actions note-actions">
             <button class="button primary" (click)="saveNote()">
               Save note
             </button>

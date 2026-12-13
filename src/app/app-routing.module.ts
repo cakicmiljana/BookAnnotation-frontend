@@ -10,6 +10,7 @@ import { LogInComponent } from './components/log-in/log-in.component';
 import { authGuard } from './auth/auth.guard';
 import { guestGuard } from './auth/guest.guard';
 import { NotesOverviewComponent } from './components/notes-overview/notes-overview.component';
+import { unsavedNoteGuard } from './components/edition-annotator/unsaved-note.guard';
 const screens: Routes = [
     { path: 'all-books', component: WorkListComponent },
     { path: 'my-books', component: VersionListComponent },
@@ -18,7 +19,7 @@ const screens: Routes = [
     { path: 'book-preview', component: EditionPreviewComponent },
     { path: 'book/:id', component: EditionViewerComponent },
     { path: 'work/:workId', component: EditionViewerComponent },
-    { path: 'book-annotator/:id', component: EditionAnnotatorComponent }
+    { path: 'book-annotator/:id', component: EditionAnnotatorComponent, canDeactivate: [unsavedNoteGuard] }
 ];
 const routes: Routes = [
     { path: '', redirectTo: '/login', pathMatch: 'full' },

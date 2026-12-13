@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -37,7 +37,8 @@ export class EditionAnnotatorComponent implements OnInit {
     allAnnotations: Annotation[] = [];
     note: Note | undefined;
     noteContent = '';
-    noteStatus = '';
+    savedNoteContent = '';
+    savingNote = false;
     annotationError: string | null = null;
     bookmarks: Bookmark[] = [];
     currentPage = 0;
@@ -106,7 +107,8 @@ export class EditionAnnotatorComponent implements OnInit {
             this.allAnnotations = [];
             this.bookmarks = [];
             this.noteContent = '';
-            this.noteStatus = '';
+            this.savedNoteContent = '';
+            this.savingNote = false;
             this.note = undefined;
             this.currentPage = 0;
             this.editorOpen = false;
@@ -142,15 +144,33 @@ export class EditionAnnotatorComponent implements OnInit {
             if (!this.edition) {
                 return;
             }
-            if (this.noteStatus === 'Saving…' && !state.saving) {
-                this.noteStatus = state.error ? 'Could not save your note' : 'Saved';
+            if (this.savingNote && !state.saving) {
+                this.savingNote = false;
+                if (state.error) {
+                    this.snackBar.open('Could not save your note.', 'Close', { duration: 3000 });
+                }
             }
             const note = state.notes.find(item => item.editionId === this.edition?.id);
-            if (note && note !== this.note && this.noteStatus !== 'Unsaved changes') {
+            if (note && note !== this.note) {
+                const hadUnsavedChanges = this.noteUnsaved;
                 this.note = note;
-                this.noteContent = note.content;
+                this.savedNoteContent = note.content;
+                if (!hadUnsavedChanges) {
+                    this.noteContent = note.content;
+                }
             }
         });
+    }
+
+    get noteUnsaved(): boolean {
+        return this.noteContent !== this.savedNoteContent;
+    }
+
+    @HostListener('window:beforeunload', ['$event'])
+    warnBeforeClosing(event: BeforeUnloadEvent): void {
+        if (this.noteUnsaved) {
+            event.preventDefault();
+        }
     }
 
     buildPageStarts(): void {
@@ -411,16 +431,11 @@ export class EditionAnnotatorComponent implements OnInit {
         this.confirmDelete = false;
     }
 
-    onNoteChange(text: string): void {
-        this.noteContent = text;
-        this.noteStatus = 'Unsaved changes';
-    }
-
     saveNote(): void {
         if (!this.edition) {
             return;
         }
-        this.noteStatus = 'Saving…';
+        this.savingNote = true;
         this.store.dispatch(NotesActions.saveNote({ editionId: this.edition.id, content: this.noteContent }));
     }
 
