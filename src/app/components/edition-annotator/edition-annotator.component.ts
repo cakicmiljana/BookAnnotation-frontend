@@ -25,6 +25,7 @@ import { ANNOTATION_TAGS } from '../../constants/annotation-tags';
 interface ReadingSegment {
     text: string;
     annotation?: Annotation;
+    isDraft: boolean;
 }
 
 @Component({
@@ -50,19 +51,20 @@ export class EditionAnnotatorComponent implements OnInit {
     selectedEnd = 0;
     selectedAnnotation: Annotation | null = null;
     panel: 'annotations' | 'notes' = 'annotations';
-    showPanel = window.matchMedia('(min-width: 801px)').matches;
-    showContents = false;
+    showPanel = true;
+    showBookmarks = false;
     showAppearance = false;
     focusMode = false;
     fontSize = 21;
     lineHeight = 1.85;
     readingWidth = 'comfortable';
+    readingWidths = ['narrow', 'comfortable', 'wide'];
     font = 'serif';
     theme = 'paper';
     showHighlights = true;
     tagFilter = '';
     editorOpen = false;
-    draftColor = 'lightyellow';
+    draftColor = 'lightpink';
     draftTag = '';
     draftComment = '';
     confirmDelete = false;
@@ -229,16 +231,8 @@ export class EditionAnnotatorComponent implements OnInit {
         this.store.dispatch(LibraryActions.saveReadingPosition({ editionId: this.edition.id, offset }));
     }
 
-    get locations(): number[] {
-        const locations: number[] = [];
-        for (let i = 0; i < this.totalPages; i++) {
-            locations.push(i);
-        }
-        return locations;
-    }
-
-    get contentsVisible(): boolean {
-        return this.showContents && !this.focusMode;
+    get bookmarksPanelVisible(): boolean {
+        return this.showBookmarks && !this.focusMode;
     }
 
     get studyPanelVisible(): boolean {
@@ -266,6 +260,10 @@ export class EditionAnnotatorComponent implements OnInit {
             boundaries.add(Math.max(start, item.startOffset));
             boundaries.add(Math.min(end, item.endOffset));
         }
+        if (this.draftOpen) {
+            boundaries.add(Math.min(end, Math.max(start, this.selectedStart)));
+            boundaries.add(Math.min(end, Math.max(start, this.selectedEnd)));
+        }
         const points = [...boundaries].sort((a, b) => a - b);
 
         const segments: ReadingSegment[] = [];
@@ -273,10 +271,29 @@ export class EditionAnnotatorComponent implements OnInit {
             const point = points[i];
             segments.push({
                 text: this.fullContent.slice(point, points[i + 1]),
-                annotation: annotations.find(item => item.startOffset <= point && item.endOffset > point)
+                annotation: annotations.find(item => item.startOffset <= point && item.endOffset > point),
+                isDraft: this.draftOpen && this.selectedStart <= point && this.selectedEnd > point
             });
         }
         return segments;
+    }
+
+    get draftOpen(): boolean {
+        return this.editorOpen && this.selectedAnnotation === null;
+    }
+
+    segmentColor(segment: ReadingSegment): string | null {
+        if (segment.isDraft) {
+            return this.displayColor(this.draftColor);
+        }
+        const isBeingEdited = this.editorOpen && this.selectedAnnotation !== null && segment.annotation?.id === this.selectedAnnotation.id;
+        if (isBeingEdited) {
+            return this.displayColor(this.draftColor);
+        }
+        if (this.showHighlights && segment.annotation) {
+            return this.displayColor(segment.annotation.color);
+        }
+        return null;
     }
 
     displayColor(color: string): string {
@@ -284,9 +301,7 @@ export class EditionAnnotatorComponent implements OnInit {
         if (knownColor) {
             return knownColor.swatch;
         }
-        if (color === 'lightcoral') {
-            return '#f2dcdc';
-        }
+        
         return color;
     }
 
@@ -295,6 +310,10 @@ export class EditionAnnotatorComponent implements OnInit {
     }
 
     annotateText(event: Event): void {
+        this.selectionReady = false;
+        if (this.editorOpen) {
+            return;
+        }
         const selection = window.getSelection();
         const container = event.currentTarget as HTMLElement;
         if (!selection || selection.isCollapsed || !selection.rangeCount) {
@@ -328,11 +347,12 @@ export class EditionAnnotatorComponent implements OnInit {
         this.selectedAnnotation = null;
         this.draftComment = '';
         this.draftTag = '';
-        this.draftColor = 'lightyellow';
+        this.draftColor = 'lightpink';
         this.editorOpen = true;
         this.panel = 'annotations';
         this.showPanel = true;
         this.selectionReady = false;
+        window.getSelection()?.removeAllRanges();
     }
 
     edit(annotation: Annotation): void {
@@ -351,7 +371,7 @@ export class EditionAnnotatorComponent implements OnInit {
     }
 
     onHighlightClick(annotation: Annotation | undefined): void {
-        if (!annotation) {
+        if (!annotation || this.editorOpen) {
             return;
         }
         const selection = window.getSelection();
@@ -415,8 +435,22 @@ export class EditionAnnotatorComponent implements OnInit {
         return this.isBookmarked(this.currentPage);
     }
 
-    isBookmarked(location: number): boolean {
-        return this.bookmarks.some(bookmark => this.isOffsetOnPage(bookmark.offset, location));
+    get sortedBookmarks(): Bookmark[] {
+        return [...this.bookmarks].sort((a, b) => a.offset - b.offset);
+    }
+
+    bookmarkPage(bookmark: Bookmark): number {
+        return this.getPageForOffset(bookmark.offset);
+    }
+
+    bookmarkPreview(bookmark: Bookmark): string {
+        const start = this.getPageStart(this.bookmarkPage(bookmark));
+        const text = this.fullContent.slice(start, start + 80);
+        return text.replace(/\s+/g, ' ').trim();
+    }
+
+    isBookmarked(page: number): boolean {
+        return this.bookmarks.some(bookmark => this.isOffsetOnPage(bookmark.offset, page));
     }
 
     toggleBookmark(): void {
@@ -462,16 +496,6 @@ export class EditionAnnotatorComponent implements OnInit {
         this.preferencesService.savePreferences(preferences).subscribe({
             error: () => this.snackBar.open('Could not save your reading preferences.', 'Close', { duration: 3000 })
         });
-    }
-
-    changeFontSize(step: number): void {
-        this.fontSize = this.fontSize + step;
-        this.savePreferences();
-    }
-
-    setTheme(theme: string): void {
-        this.theme = theme;
-        this.savePreferences();
     }
 
     resetAppearance(): void {

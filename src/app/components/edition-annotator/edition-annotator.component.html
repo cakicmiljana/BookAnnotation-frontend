@@ -1,53 +1,50 @@
 <div *ngIf="edition; else readerUnavailable" class="reader-workspace" [class.night]="theme === 'night'" [class.light]="theme === 'light'" [class.focus-mode]="focusMode">
   <header class="reader-toolbar">
-    <a class="reader-back" [routerLink]="['/book', edition.id]" aria-label="Back to book details"><mat-icon>arrow_back</mat-icon></a><span class="toolbar-book">{{ edition.work.title }}</span>
+    <a class="reader-back" [routerLink]="['/book', edition.id]"><mat-icon>arrow_back</mat-icon></a><span class="toolbar-book">Back to details</span>
     <div class="reader-tools">
-      <button class="icon-button" [class.active]="showContents" (click)="showContents = !showContents" aria-label="Toggle reading locations" [attr.aria-expanded]="showContents" matTooltip="Table of contents">
-        <mat-icon>format_list_bulleted</mat-icon>
+      <button class="icon-button" [class.active]="showBookmarks" (click)="showBookmarks = !showBookmarks" matTooltip="Bookmarks">
+        <mat-icon>collections_bookmark</mat-icon>
       </button>
-      <button class="icon-button type-control" [class.active]="showAppearance" (click)="showAppearance = !showAppearance" aria-label="Reading appearance" [attr.aria-expanded]="showAppearance">
+      <button class="icon-button type-control" [class.active]="showAppearance" (click)="showAppearance = !showAppearance">
         Aa
       </button>
-      <button class="icon-button" [class.active]="bookmarked" (click)="toggleBookmark()" [attr.aria-pressed]="bookmarked" aria-label="Bookmark this location" matTooltip="Bookmark">
+      <button class="icon-button" [class.active]="bookmarked" (click)="toggleBookmark()" matTooltip="Bookmark">
         <mat-icon>{{ bookmarked ? 'bookmark' : 'bookmark_border' }}</mat-icon>
       </button>
-      <button class="icon-button" [class.active]="showPanel" (click)="showPanel = !showPanel" aria-label="Toggle study panel" [attr.aria-expanded]="showPanel" matTooltip="Study panel">
+      <button class="icon-button" [class.active]="showPanel" (click)="showPanel = !showPanel" matTooltip="Study panel">
         <mat-icon>view_sidebar</mat-icon>
       </button>
     </div>
   </header>
-  <section *ngIf="showAppearance" class="appearance panel" aria-label="Reading appearance">
+  <section *ngIf="showAppearance" class="appearance panel">
     <div class="actions spread">
       <h3>
         Reading appearance
       </h3>
-      <button class="icon-button" (click)="showAppearance = false" aria-label="Close appearance">
+      <button class="icon-button" (click)="showAppearance = false">
         <mat-icon>close</mat-icon>
       </button>
     </div>
     <label class="field">
-      Typeface<select [ngModel]="font" (ngModelChange)="font = $event; savePreferences()"><option value="serif">Literary serif</option><option value="sans">Clean sans-serif</option></select>
-    </label>
-    <div class="appearance-row">
-      <span>Font size</span>
-      <div class="actions">
-        <button class="icon-button" (click)="changeFontSize(-1)" [disabled]="fontSize <= 16" aria-label="Decrease text size">
-          <mat-icon>remove</mat-icon>
-        </button>
-        <span>{{ fontSize }}px</span>
-        <button class="icon-button" (click)="changeFontSize(1)" [disabled]="fontSize >= 30" aria-label="Increase text size">
-          <mat-icon>add</mat-icon>
-        </button>
-      </div>
-    </div>
-    <label class="field">
-      Line spacing · {{ lineHeight }}<input type="range" min="1.4" max="2.2" step=".05" [(ngModel)]="lineHeight" (change)="savePreferences()">
+      Typeface<select [ngModel]="font" (ngModelChange)="font = $event; savePreferences()">
+        <option value="serif">Literary serif</option>
+        <option value="sans">Clean sans-serif</option>
+      </select>
     </label>
     <label class="field">
-      Reading width<select [ngModel]="readingWidth" (ngModelChange)="readingWidth = $event; savePreferences()"><option value="narrow">Narrow</option><option value="comfortable">Comfortable</option><option value="wide">Wide</option></select>
+      <span class="range-label"><span>Font size</span><span>{{ fontSize }}px</span></span>
+      <input type="range" min="16" max="30" step="1" [(ngModel)]="fontSize" (change)="savePreferences()">
+    </label>
+    <label class="field">
+      <span class="range-label"><span>Line spacing</span><span>{{ lineHeight }}</span></span>
+      <input type="range" min="1.4" max="2.2" step=".05" [(ngModel)]="lineHeight" (change)="savePreferences()">
+    </label>
+    <label class="field">
+      <span class="range-label"><span>Reading width</span><span>{{ readingWidth | titlecase }}</span></span>
+      <input type="range" min="0" max="2" step="1" [ngModel]="readingWidths.indexOf(readingWidth)" (ngModelChange)="readingWidth = readingWidths[$event]" (change)="savePreferences()">
     </label>
     <div class="segmented theme-choices">
-      <button *ngFor="let value of ['paper', 'light', 'night']" [class.active]="theme === value" (click)="setTheme(value)">
+      <button *ngFor="let value of ['paper', 'light', 'night']" [class.active]="theme === value" (click)="theme = value; savePreferences()">
         {{ value | titlecase }}
       </button>
     </div>
@@ -58,15 +55,22 @@
       <span>Focus mode</span><input type="checkbox" [(ngModel)]="focusMode">
     </label>
     <button class="text-link" (click)="resetAppearance()">
-      Reset defaults
+      Reset to defaults
     </button>
   </section>
-  <div class="reader-layout" [class.with-contents]="contentsVisible" [class.with-panel]="studyPanelVisible">
-    <aside *ngIf="contentsVisible" class="contents-panel">
-      <span class="eyebrow">Reading locations</span>
-      <button *ngFor="let location of locations" [class.active]="currentPage === location" (click)="goToPage(location)">
-        <mat-icon>{{ isBookmarked(location) ? 'bookmark' : 'short_text' }}</mat-icon>Part {{ location + 1 }}<span *ngIf="currentPage === location">Reading</span>
+  <div class="reader-layout" [class.with-bookmarks]="bookmarksPanelVisible" [class.with-panel]="studyPanelVisible">
+    <aside *ngIf="bookmarksPanelVisible" class="bookmarks-panel">
+      <span class="eyebrow">Bookmarks</span>
+      <button *ngFor="let bookmark of sortedBookmarks" [class.active]="currentPage === bookmarkPage(bookmark)" (click)="goToPage(bookmarkPage(bookmark))">
+        <mat-icon>bookmark</mat-icon>
+        <span class="bookmark-text">
+          <strong>Page {{ bookmarkPage(bookmark) + 1 }}</strong>
+          <span>{{ bookmarkPreview(bookmark) }}</span>
+        </span>
       </button>
+      <p *ngIf="!bookmarks.length" class="small muted">
+        No bookmarks yet. Use the bookmark button in the toolbar to save a page.
+      </p>
     </aside>
     <div class="reader-main">
       <section class="reading-surface" [class.narrow]="readingWidth === 'narrow'" [class.wide]="readingWidth === 'wide'">
@@ -76,16 +80,12 @@
           </button>
         </div>
         <div class="reading-title">
-          <span class="eyebrow">The reading room · Part {{ currentPage + 1 }}</span>
           <h1>
             {{ edition.work.title }}
           </h1>
           <p>
             {{ edition.work.author }}
           </p>
-          <div class="ornament">
-            ✦
-          </div>
         </div>
         <div *ngIf="selectionReady" class="selection-toolbar panel">
           <div class="selection-colors">
@@ -94,25 +94,22 @@
           <button class="text-link" (mousedown)="$event.preventDefault()" (click)="openNewAnnotation()">
             <mat-icon>edit_note</mat-icon>Annotate
           </button>
-          <button class="icon-button" (click)="selectionReady = false" aria-label="Close selection tools">
+          <button class="icon-button" (click)="selectionReady = false">
             <mat-icon>close</mat-icon>
           </button>
         </div>
-        <div class="book-content" tabindex="0" aria-label="Book text. Select a passage to annotate." [style.font-size.px]="fontSize" [style.line-height]="lineHeight" [style.font-family]="font === 'serif' ? 'var(--serif)' : 'var(--sans)'" (mouseup)="annotateText($event)" (keyup)="annotateText($event)" (touchend)="annotateText($event)">
-          <span *ngFor="let segment of segments; trackBy: trackSegment" [class.annotation]="!!segment.annotation" [style.background-color]="showHighlights && segment.annotation ? displayColor(segment.annotation.color) : null" [attr.title]="segment.annotation?.comment || null" (click)="onHighlightClick(segment.annotation)">{{ segment.text }}</span>
+        <div class="book-content" [class.locked]="editorOpen" tabindex="0" [style.font-size.px]="fontSize" [style.line-height]="lineHeight" [style.font-family]="font === 'serif' ? 'var(--serif)' : 'var(--sans)'" (mouseup)="annotateText($event)" (keyup)="annotateText($event)" (touchend)="annotateText($event)">
+          <span *ngFor="let segment of segments; trackBy: trackSegment" [class.annotation]="!!segment.annotation" [style.background-color]="segmentColor(segment)" [attr.title]="segment.annotation?.comment || null" (click)="onHighlightClick(segment.annotation)">{{ segment.text }}</span>
         </div>
         <app-empty-state *ngIf="!pageText" title="This edition has no text yet" message="Choose another edition or upload a reading copy.">
         </app-empty-state>
-        <div class="reading-end">
-          <span></span><mat-icon>auto_stories</mat-icon><span></span>
-        </div>
         <footer class="reader-pagination">
           <button class="button quiet" [disabled]="currentPage === 0" (click)="goToPage(currentPage - 1)">
             <mat-icon>arrow_back</mat-icon>Previous
           </button>
           <label class="part-search">
             Part
-            <input #partInput type="number" min="1" [max]="totalPages" [value]="currentPage + 1" (keydown.enter)="goToPart(partInput)" (blur)="goToPart(partInput)" aria-label="Go to part">
+            <input #partInput type="number" min="1" [max]="totalPages" [value]="currentPage + 1" (keydown.enter)="goToPart(partInput)" (blur)="goToPart(partInput)">
             of {{ totalPages }}
           </label>
           <button class="button quiet" [disabled]="currentPage + 1 >= totalPages" (click)="goToPage(currentPage + 1)">
@@ -124,9 +121,9 @@
     <aside *ngIf="studyPanelVisible" class="study-panel">
       <header class="study-heading">
         <h2>
-          In the margins
+          Study panel
         </h2>
-        <button class="icon-button" (click)="showPanel = false" aria-label="Close study panel">
+        <button class="icon-button" (click)="showPanel = false">
           <mat-icon>close</mat-icon>
         </button>
       </header>
@@ -142,8 +139,8 @@
         <ng-container *ngIf="panel === 'annotations'">
           <section *ngIf="editorOpen; else annotationList">
             <div class="actions spread">
-              <span class="eyebrow">{{ selectedAnnotation ? 'Edit annotation' : 'A thought worth keeping' }}</span>
-              <button class="icon-button" (click)="editorOpen = false" aria-label="Close annotation editor">
+              <span class="eyebrow">{{ selectedAnnotation ? 'Edit annotation' : 'Create annotation' }}</span>
+              <button class="icon-button" (click)="editorOpen = false">
                 <mat-icon>close</mat-icon>
               </button>
             </div>
@@ -153,7 +150,7 @@
             <fieldset class="color-picker">
               <legend>Highlight color</legend>
               <div class="swatches">
-                <button *ngFor="let item of colors" type="button" [class.selected]="draftColor === item.value" [attr.aria-pressed]="draftColor === item.value" [attr.aria-label]="item.name" (click)="draftColor = item.value">
+                <button *ngFor="let item of colors" type="button" [class.selected]="draftColor === item.value" (click)="draftColor = item.value">
                   <span [style.background]="item.swatch"><mat-icon *ngIf="draftColor === item.value">check</mat-icon></span>
                   <small>{{ item.name }}</small>
                 </button>
@@ -175,7 +172,7 @@
                 Cancel
               </button>
               <button class="button primary" (click)="saveAnnotation()">
-                Keep annotation
+                Save annotation
               </button>
             </div>
             <button *ngIf="selectedAnnotation" class="text-link delete-link" (click)="confirmDelete = true">
@@ -200,12 +197,12 @@
               {{ annotationError }}
             </p>
             <div class="annotation-filter">
-              <select [(ngModel)]="tagFilter" aria-label="Filter annotations by tag"><option value="">All tags</option><option *ngFor="let tag of tags" [value]="tag">{{ tag | titlecase }}</option></select>
+              <select [(ngModel)]="tagFilter"><option value="">All tags</option><option *ngFor="let tag of tags" [value]="tag">{{ tag | titlecase }}</option></select>
             </div>
             <article *ngFor="let item of filteredAnnotations" class="annotation-note panel">
               <div class="actions spread">
-                <span class="annotation-location"><i [style.background]="displayColor(item.color)"></i>Character {{ item.startOffset + 1 }}</span>
-                <button class="icon-button" (click)="edit(item)" aria-label="Edit annotation">
+                <span class="annotation-location"><i [style.background]="displayColor(item.color)"></i>Page {{ getPageForOffset(item.startOffset) + 1 }}</span>
+                <button class="icon-button" (click)="edit(item)">
                   <mat-icon>more_horiz</mat-icon>
                 </button>
               </div>
@@ -217,26 +214,13 @@
                 {{ item.comment }}
               </p>
             </article>
-            <app-empty-state *ngIf="!filteredAnnotations.length" icon="border_color" title="A margin waiting for you" message="Select a passage in the text to add a highlight, tag, or thought.">
+            <app-empty-state *ngIf="!filteredAnnotations.length" icon="border_color" title="Annotations waiting for you" message="Select a passage in the text to add a highlight, tag, or thought.">
             </app-empty-state>
-            <div class="sidebar-tip">
-              <mat-icon>gesture</mat-icon>
-              <p>
-                Select a few words to begin.<br>Your next thought belongs here.
-              </p>
-            </div>
           </ng-template>
         </ng-container>
         <section *ngIf="panel === 'notes'">
-          <span class="eyebrow">Personal book note</span>
-          <h3>
-            Thoughts as you read
-          </h3>
-          <p class="small muted">
-            One quiet place for everything this book brings to mind.
-          </p>
           <label class="field">
-            <span class="sr-only">Write your book note</span><textarea class="sidebar-note" rows="13" [ngModel]="noteContent" (ngModelChange)="onNoteChange($event)" placeholder="Start with a question, an image, a connection…"></textarea>
+            <span class="sr-only">Write your book note</span><textarea class="sidebar-note" rows="13" [ngModel]="noteContent" (ngModelChange)="onNoteChange($event)" placeholder="Share your thoughts about this passage..."></textarea>
           </label>
           <div class="actions spread">
             <span class="preview-label" role="status">{{ noteStatus }}</span>
@@ -253,7 +237,7 @@
   </div>
 </div>
 <ng-template #readerUnavailable>
-  <app-empty-state [title]="loading ? 'Preparing your reading room…' : 'This edition is unavailable'" [message]="loading ? 'A moment of quiet before the first page.' : 'Return to your library and open another book.'">
+  <app-empty-state [title]="loading ? 'Preparing your reading room…' : 'This edition is unavailable'" [message]="loading ? 'Waiting for the first page.' : 'Return to your library and open another book.'">
     <a class="button" routerLink="/my-books">Back to library</a>
   </app-empty-state>
 </ng-template>

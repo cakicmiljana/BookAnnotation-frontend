@@ -474,23 +474,10 @@ mat-icon  {
 }
 
 .annotation:hover  {
-  box-shadow: 0 2px 0 var(--accent);
-}
-
-.annotation[style*='lightblue']  {
-  background: var(--blue) !important;
-}
-
-.annotation[style*='lightcoral'], .annotation[style*='lightpink']  {
-  background: var(--rose) !important;
-}
-
-.annotation[style*='darkseagreen']  {
-  background: var(--sage) !important;
-}
-
-.annotation[style*='lightyellow']  {
-  background: var(--ochre) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 .sr-only  {

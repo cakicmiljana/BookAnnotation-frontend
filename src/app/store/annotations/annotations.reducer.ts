@@ -1,5 +1,6 @@
 import { createReducer, on } from "@ngrx/store";
 import * as AnnotationsActions from "./annotations.actions";
+import * as UsersActions from "../users/users.action";
 import { initialAnnotationsState } from "./annotations.state";
 
 export const annotationsReducer = createReducer(
@@ -43,5 +44,6 @@ export const annotationsReducer = createReducer(
       loading: false,
       error
     })
-  )
+  ),
+  on(UsersActions.logout, () => initialAnnotationsState)
 );

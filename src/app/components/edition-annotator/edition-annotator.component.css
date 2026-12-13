@@ -48,11 +48,11 @@
   grid-template-columns:minmax(0,1fr) 345px
 }
 
-.reader-layout.with-contents {
+.reader-layout.with-bookmarks {
   grid-template-columns:205px minmax(0,1fr)
 }
 
-.reader-layout.with-contents.with-panel {
+.reader-layout.with-bookmarks.with-panel {
   grid-template-columns:190px minmax(0,1fr) 330px
 }
 
@@ -85,14 +85,10 @@
   color:var(--muted)
 }
 
-.reading-title .eyebrow {
-  font-size:9px
-}
-
-.ornament {
-  color:#a89b8b;
-  font-size:11px;
-  margin:32px 0
+.reading-title {
+  border-bottom:1px solid var(--line);
+  padding-bottom:24px;
+  margin-bottom:32px
 }
 
 .book-content {
@@ -102,26 +98,16 @@
   min-height:260px
 }
 
+.book-content.locked {
+  user-select:none
+}
+
 .book-content:focus-visible {
   outline-offset:12px
 }
 
-.reading-end {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:18px;
-  color:#b0a18c;
-  margin:40px 0 20px
-}
-
-.reading-end span {
-  height:1px;
-  width:42px;
-  background:var(--line)
-}
-
 .reader-pagination {
+  margin-top:40px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -256,18 +242,18 @@
   padding:24px 20px 32px
 }
 
-.contents-panel {
+.bookmarks-panel {
   padding:28px 22px;
   border-right:1px solid var(--line);
   background:var(--canvas)
 }
 
-.contents-panel>button {
+.bookmarks-panel>button {
   border:0;
   background:transparent;
   border-radius:3px;
   display:flex;
-  align-items:center;
+  align-items:flex-start;
   gap:7px;
   width:100%;
   padding:10px 6px;
@@ -276,14 +262,32 @@
   color:var(--muted)
 }
 
-.contents-panel>button.active {
+.bookmarks-panel>button.active {
   color:var(--accent);
   background:var(--accent-soft)
 }
 
-.contents-panel>button span {
-  margin-left:auto;
-  font-size:8px
+.bookmark-text {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0
+}
+
+.bookmark-text strong {
+  font-weight:600
+}
+
+.bookmark-text span {
+  font-size:10px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+
+.bookmarks-panel>p {
+  font-size:11px;
+  line-height:1.6
 }
 
 .annotation-filter {
@@ -349,20 +353,6 @@
   font-size:11px;
   line-height:1.7;
   margin:13px 0
-}
-
-.sidebar-tip {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:20px 5px;
-  color:var(--muted)
-}
-
-.sidebar-tip p {
-  font-size:10px;
-  margin:0;
-  line-height:1.8
 }
 
 .annotation-quote {
@@ -447,7 +437,7 @@
   margin:0
 }
 
-.appearance-row,.check-row {
+.check-row {
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -457,6 +447,11 @@
 
 .appearance .field {
   font-size:11px
+}
+
+.range-label {
+  display:flex;
+  justify-content:space-between
 }
 
 .appearance input[type=range],.check-row input {
@@ -517,96 +512,7 @@
   .reader-layout.with-panel {
     grid-template-columns:minmax(0,1fr) 380px
   }
-  .reader-layout.with-contents.with-panel {
+  .reader-layout.with-bookmarks.with-panel {
     grid-template-columns:220px minmax(0,1fr) 370px
-  }
-}
-
-@media(max-width:1100px) {
-  .toolbar-book {
-    max-width:150px
-  }
-  .reader-layout.with-contents.with-panel {
-    grid-template-columns:minmax(0,1fr) 320px
-  }
-  .with-contents.with-panel .contents-panel {
-    display:none
-  }
-  .reading-surface {
-    padding:36px 32px 20px
-  }
-}
-
-@media(max-width:800px) {
-  .reader-toolbar {
-    padding:10px 16px;
-    flex-wrap:wrap;
-    gap:6px
-  }
-  .toolbar-book {
-    max-width:calc(100vw - 240px)
-  }
-  .reader-layout.with-panel,.reader-layout.with-contents.with-panel {
-    grid-template-columns:minmax(0,1fr)
-  }
-  .study-panel {
-    position:fixed;
-    right:0;
-    top:160px;
-    bottom:0;
-    width:min(390px,100vw);
-    z-index:26;
-    overflow:auto;
-    box-shadow:-16px 0 45px #302b2820;
-    border-top:1px solid var(--line)
-  }
-  .reader-layout.with-contents {
-    grid-template-columns:160px minmax(0,1fr)
-  }
-  .contents-panel {
-    padding:20px 15px
-  }
-  .reading-surface {
-    padding:32px 24px 18px
-  }
-  .reading-title h1 {
-    font-size:32px
-  }
-  .appearance {
-    right:15px;
-    top:105px
-  }
-}
-
-@media(max-width:500px) {
-  .study-panel {
-    top: auto;
-    height: 78dvh;
-    width: 100%;
-    border-radius: 12px 12px 0 0;
-  }
-  .reader-layout.with-contents {
-    grid-template-columns:minmax(0,1fr)
-  }
-  .contents-panel {
-    border-bottom:1px solid var(--line);
-    border-right:0
-  }
-  .contents-panel .eyebrow {
-    margin:0 0 8px
-  }
-  .reader-tools .icon-button {
-    width:32px;
-    height:36px
-  }
-  .toolbar-book {
-    max-width:calc(100vw - 190px)
-  }
-  .selection-toolbar {
-    gap:12px;
-    top:130px
-  }
-  .selection-colors {
-    display:none
   }
 }
