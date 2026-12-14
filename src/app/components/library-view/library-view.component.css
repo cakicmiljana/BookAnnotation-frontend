@@ -110,6 +110,22 @@
   grid-template-columns:1fr
 }
 
+.work-pagination {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between
+}
+
+.page-numbers {
+  display:flex;
+  gap:4px
+}
+
+.page-numbers .icon-button {
+  font-size:13px
+}
+
 .library-footer {
   margin-top:46px;
   padding-top:20px;

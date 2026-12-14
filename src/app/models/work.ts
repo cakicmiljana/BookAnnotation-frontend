@@ -11,3 +11,19 @@ export interface WorkSummary {
 export interface Work extends WorkSummary {
     editionCount: number;
 }
+
+export interface WorksPageRequest {
+    page: number;
+    pageSize: number;
+    q: string;
+    sort: string;
+}
+
+export interface WorksPage {
+    items: Work[];
+    // number of works matching the filter, on all pages
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+}

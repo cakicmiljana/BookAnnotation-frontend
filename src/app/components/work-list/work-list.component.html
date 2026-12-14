@@ -1,2 +1,2 @@
-<app-library-view [works]="works$ | async">
+<app-library-view [worksPage]="worksPage$ | async" (worksRequest)="loadWorks($event)">
 </app-library-view>

@@ -1,9 +1,8 @@
 <section class="page">
   <header class="page-heading">
     <div>
-      <span class="eyebrow">{{ personal ? 'Your reading life, collected' : 'The literary collection' }}</span>
       <h1>
-        {{ personal ? 'Your library' : 'A world between the pages.' }}
+        {{ personal ? 'Your library' : 'Find your next read' }}
       </h1>
     </div>
     <button class="button primary" [class.upload-button]="personal" (click)="upload()">
@@ -37,8 +36,8 @@
   </div>
   <div class="library-toolbar">
     <label class="input-icon">
-      <mat-icon>search</mat-icon><span class="sr-only">Filter titles or authors</span><input [(ngModel)]="query" placeholder="Filter titles or authors…">
-      <button *ngIf="query" class="icon-button" (click)="query = ''" aria-label="Clear filter">
+      <mat-icon>search</mat-icon><span class="sr-only">Filter titles or authors</span><input [(ngModel)]="query" (ngModelChange)="onFiltersChange()" placeholder="Filter titles or authors…">
+      <button *ngIf="query" class="icon-button" (click)="query = ''; onFiltersChange()" aria-label="Clear filter">
         <mat-icon>close</mat-icon>
       </button>
     </label>
@@ -47,7 +46,7 @@
         Language<select class="sort-select" [(ngModel)]="language" aria-label="Filter editions by language"><option value="">All languages</option><option *ngFor="let item of languages" [value]="item">{{ item }}</option></select>
       </label> <p></p> <p></p> <p></p>
       <label class="sort-label">
-        Sort by<select class="sort-select" [(ngModel)]="sort" aria-label="Sort editions"><option value="title">Title</option><option value="author">Author</option><option value="year">Publication year</option></select>
+        Sort by<select class="sort-select" [(ngModel)]="sort" (ngModelChange)="onFiltersChange()" aria-label="Sort editions"><option value="title">Title</option><option value="author">Author</option><option value="year">Publication year</option></select>
       </label>
       <div class="view-controls">
         <button class="icon-button" [class.active]="view === 'grid'" [attr.aria-pressed]="view === 'grid'" (click)="view = 'grid'" aria-label="Grid view">
@@ -65,12 +64,25 @@
       </app-edition-preview>
     </ng-container>
     <ng-container *ngIf="!personal">
-      <app-work-preview *ngFor="let work of visibleWorks" [work]="work" [compact]="view === 'list'">
+      <app-work-preview *ngFor="let work of pagedWorks" [work]="work" [compact]="view === 'list'">
       </app-work-preview>
     </ng-container>
   </div>
   <app-empty-state *ngIf="!visibleCount" [title]="isFiltered ? 'No books on this shelf' : 'Your library begins here'" [message]="isFiltered ? 'Try a different title, author or language.' : 'Add an edition and start a conversation with the text.'" [action]="isFiltered ? 'Clear filters' : 'Upload an edition'" (actionClick)="isFiltered ? clearFilters() : upload()">
   </app-empty-state>
   <footer class="library-footer">
+    <div *ngIf="!personal && totalWorkPages > 1" class="work-pagination">
+      <button class="button quiet" [disabled]="currentPage === 1" (click)="goToWorkPage(currentPage - 1)">
+        <mat-icon>arrow_back</mat-icon>Previous
+      </button>
+      <div class="page-numbers">
+        <button *ngFor="let page of pageNumbers" class="icon-button" [class.active]="currentPage === page" (click)="goToWorkPage(page)">
+          {{ page }}
+        </button>
+      </div>
+      <button class="button quiet" [disabled]="currentPage === totalWorkPages" (click)="goToWorkPage(currentPage + 1)">
+        Next<mat-icon>arrow_forward</mat-icon>
+      </button>
+    </div>
   </footer>
 </section>
