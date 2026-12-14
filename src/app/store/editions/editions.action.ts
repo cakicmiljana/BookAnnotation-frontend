@@ -9,6 +9,4 @@ export const loadEditionsOfWork = createAction("Load Editions Of Work", props<{ 
 export const loadEditionsOfWorkSuccess = createAction("Load Editions Of Work Success", props<{ workId: number; editions: Edition[] }>());
 export const loadEditionsOfWorkFailure = createAction("Load Editions Of Work Failure", props<{ workId: number; error: string }>());
 
-export const uploadEdition = createAction("Upload Edition", props<{ edition: Edition }>());
 export const uploadEditionSuccess = createAction("Upload Edition Success", props<{ edition: Edition }>());
-export const uploadEditionFailure = createAction("Upload Edition Failure", props<{ error: string }>());

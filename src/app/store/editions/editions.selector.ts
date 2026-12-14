@@ -6,18 +6,9 @@ export const selectEditionsState =
 
 // Entity adapter selectors
 export const {
-    selectIds: selectEditionIds,
     selectEntities: selectEditionEntities,
-    selectAll: selectAllEditions,
-    selectTotal: selectTotalEditions
+    selectAll: selectAllEditions
 } = adapter.getSelectors(selectEditionsState);
-
-export const selectEditions = selectAllEditions;
-
-export const selectSelectedEdition = createSelector(
-    selectEditionsState,
-    (state) => state.selectedEdition
-);
 
 // Selector to get an edition by ID
 export const selectEditionById = (id: number) =>

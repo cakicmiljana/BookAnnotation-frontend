@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { AppState } from 'src/app/store/app.state';
-import { loadWorks } from 'src/app/store/works/works.action';
-import { selectWorks } from 'src/app/store/works/works.selector';
+import { Observable } from 'rxjs';
+import { Work } from 'src/app/models/work';
+import { WorksService } from 'src/app/services/works.service';
 
 @Component({
   selector: 'app-work-list',
@@ -11,14 +10,10 @@ import { selectWorks } from 'src/app/store/works/works.selector';
   standalone: false
 })
 export class WorkListComponent {
-  works$ = this.store.select(selectWorks);
+  works$: Observable<Work[]>;
 
-  ngOnInit() {
-    this.store.dispatch(loadWorks());
-  }
-
-  constructor(private store: Store<AppState>) {
-
+  constructor(private worksService: WorksService) {
+    this.works$ = this.worksService.getAllWorks();
   }
 
 }

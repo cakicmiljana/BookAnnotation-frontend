@@ -6,14 +6,14 @@ export const editionsReducer = createReducer(
   initialState,
 
   on(EditionsActions.loadEditionSuccess, (state, { edition }) =>
-    adapter.upsertOne(edition, { ...state, selectedEdition: edition })
+    adapter.setAll([edition], state)
   ),
 
   on(EditionsActions.loadEditionsOfWorkSuccess, (state, { editions }) =>
-    adapter.upsertMany(editions, state)
+    adapter.setAll(editions, state)
   ),
 
   on(EditionsActions.uploadEditionSuccess, (state, { edition }) =>
-    adapter.addOne(edition, { ...state, selectedEdition: edition })
+    adapter.addOne(edition, state)
   )
 );
