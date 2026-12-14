@@ -1,8 +1,5 @@
 import { Component, EventEmitter, inject, Output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { Store } from '@ngrx/store';
-import { AppState } from 'src/app/store/app.state';
-import { logout } from 'src/app/store/users/users.action';
 import { AccountComponent } from '../account/account.component';
 @Component({
     selector: 'app-menu-toolbar',
@@ -14,12 +11,9 @@ export class MenuToolbarComponent {
     @Output()
     logoutEvent: EventEmitter<void> = new EventEmitter<void>();
     dialog = inject(MatDialog);
-    
-    constructor(private store: Store<AppState>) {
-    }
-    
+
     logout() {
-        this.store.dispatch(logout());
+        this.logoutEvent.emit();
     }
     
     openAccountDialog() {
