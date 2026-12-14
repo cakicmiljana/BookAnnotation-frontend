@@ -22,8 +22,6 @@
       <mat-icon>search</mat-icon><span class="sr-only">Filter notebook</span><input [(ngModel)]="query" placeholder="Find a book or thought…">
     </label>
   </div>
-  <p class="small muted notebook-hint">
-  </p>
   <div class="note-grid" *ngIf="!loading && tab === 'notes'">
     <article *ngFor="let entry of visibleEntries" class="note-card panel">
       <div class="note-book">

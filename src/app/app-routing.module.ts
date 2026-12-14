@@ -10,12 +10,12 @@ import { LogInComponent } from './components/log-in/log-in.component';
 import { SignUpComponent } from './components/sign-up/sign-up.component';
 import { authGuard } from './auth/auth.guard';
 import { guestGuard } from './auth/guest.guard';
-import { NotesOverviewComponent } from './components/notes-overview/notes-overview.component';
+import { NotebookComponent } from './components/notebook/notebook.component';
 import { unsavedNoteGuard } from './components/edition-annotator/unsaved-note.guard';
 const screens: Routes = [
     { path: 'all-books', component: WorkListComponent },
     { path: 'my-books', component: MyLibraryComponent },
-    { path: 'notes', component: NotesOverviewComponent },
+    { path: 'notes', component: NotebookComponent },
     { path: 'account', component: AccountComponent },
     { path: 'book-preview', component: EditionPreviewComponent },
     { path: 'book/:id', component: EditionViewerComponent },

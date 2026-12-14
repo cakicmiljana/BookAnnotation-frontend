@@ -39,13 +39,13 @@ import { LibraryEffects } from './store/library/library.effects';
 import { WorkCoverComponent } from './components/work-cover/work-cover.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 import { LibraryViewComponent } from './components/library-view/library-view.component';
-import { NotesOverviewComponent } from './components/notes-overview/notes-overview.component';
+import { NotebookComponent } from './components/notebook/notebook.component';
 @NgModule({ declarations: [
         AppComponent,
         WorkCoverComponent,
         EmptyStateComponent,
         LibraryViewComponent,
-        NotesOverviewComponent,
+        NotebookComponent,
         WorkListComponent,
         EditionPreviewComponent,
         WorkPreviewComponent,

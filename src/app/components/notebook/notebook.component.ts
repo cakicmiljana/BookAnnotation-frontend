@@ -15,8 +15,8 @@ interface NotebookEntry {
     content: string;
     annotations: NotebookAnnotation[];
 }
-@Component({ selector: 'app-notes-overview', standalone: false, templateUrl: './notes-overview.component.html', styleUrls: ['./notes-overview.component.css'] })
-export class NotesOverviewComponent implements OnInit {
+@Component({ selector: 'app-notebook', standalone: false, templateUrl: './notebook.component.html', styleUrls: ['./notebook.component.css'] })
+export class NotebookComponent implements OnInit {
     entries: NotebookEntry[] = [];
     query = '';
     tab = 'notes';

@@ -14,9 +14,8 @@ export class WorkListComponent {
   private requests$ = new Subject<WorksPageRequest>();
 
   constructor(private worksService: WorksService) {
-    // debounce so typing in the filter sends one request; switchMap drops outdated responses
     this.worksPage$ = this.requests$.pipe(
-      debounceTime(250),
+      debounceTime(250), // debounce so typing in the filter sends one request
       switchMap(request => this.worksService.getWorksPage(request).pipe(
         catchError(() => EMPTY)
       ))
