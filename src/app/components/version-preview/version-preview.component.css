@@ -30,6 +30,23 @@ p {
   margin:0
 }
 
+.upload-info {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin-top:6px
+}
+
+.upload-info.mine {
+  color:var(--accent)
+}
+
+.upload-info mat-icon {
+  font-size:14px;
+  width:14px;
+  height:14px
+}
+
 @media(max-width:600px) {
   .edition-row {
     gap:15px;

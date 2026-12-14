@@ -9,6 +9,12 @@
     <p>
       {{ version.work.title }} <span>· {{ version.work.author }}</span>
     </p>
+    <p *ngIf="version.uploadedByMe" class="upload-info mine">
+      <mat-icon>person</mat-icon>Uploaded by you on {{ version.createdAt | date: 'd MMMM y, HH:mm' }}
+    </p>
+    <p *ngIf="!version.uploadedByMe" class="upload-info">
+      <mat-icon>public</mat-icon>From the shared collection
+    </p>
   </div>
   <span class="chip">{{ version.language }}</span><a class="button primary" [routerLink]="['/book-annotator', version.id]">Read edition<mat-icon>arrow_forward</mat-icon></a>
 </article>

@@ -79,7 +79,7 @@
             {{ edition.work.country }}
           </dd>
         </div>
-        <div>
+        <div *ngIf="edition.pages">
           <dt>
             Length
           </dt>
