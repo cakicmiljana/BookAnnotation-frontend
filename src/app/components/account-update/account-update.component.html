@@ -10,9 +10,9 @@
     <label class="field">
       Username<input [(ngModel)]="username" name="username" autocomplete="username" required>
     </label>
-    <label class="field">
-      Email address<input [value]="email" readonly type="email">
-    </label>
+    <div class="field">
+      Email address<div class="locked-value">{{ email }}</div>
+    </div>
     <hr class="divider">
     <label class="field">
       Current password<input type="password" [(ngModel)]="currentPassword" name="currentPassword" autocomplete="current-password" placeholder="Your current password" [required]="password !== ''">

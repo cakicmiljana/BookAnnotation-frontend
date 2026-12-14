@@ -4,7 +4,9 @@
 
 .reader-workspace {
   background:var(--paper);
-  min-height:calc(100dvh - 76px);
+  height:calc(100dvh - 76px);
+  display:flex;
+  flex-direction:column;
   position:relative
 }
 
@@ -41,7 +43,9 @@
 
 .reader-layout {
   display:grid;
-  grid-template-columns:minmax(0,1fr)
+  grid-template-columns:minmax(0,1fr);
+  flex:1;
+  min-height:0
 }
 
 .reader-layout.with-panel {
@@ -57,7 +61,8 @@
 }
 
 .reader-main {
-  min-width:0
+  min-width:0;
+  overflow-y:auto
 }
 
 .reading-surface {
@@ -156,14 +161,14 @@
 
 .selection-toolbar {
   position:sticky;
-  top:90px;
+  top:16px;
   z-index:15;
   padding:6px 8px;
   display:flex;
   justify-content:center;
   align-items:center;
   gap:16px;
-  box-shadow:var(--shadow);
+  box-shadow:0 10px 32px #302b2820;
   margin-bottom:20px
 }
 
@@ -179,7 +184,8 @@
 }
 
 .selection-toolbar .text-link {
-  font-size:10px
+  font-size:12px;
+  font-weight:600
 }
 
 .focus-exit {
@@ -199,7 +205,10 @@
 .study-panel {
   border-left:1px solid var(--line);
   background:var(--canvas);
-  min-width:0
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  min-height:0
 }
 
 .study-heading {
@@ -239,10 +248,13 @@
 }
 
 .study-body {
-  padding:24px 20px 32px
+  padding:24px 20px 32px;
+  flex:1;
+  overflow-y:auto
 }
 
 .bookmarks-panel {
+  overflow-y:auto;
   padding:28px 22px;
   border-right:1px solid var(--line);
   background:var(--canvas)

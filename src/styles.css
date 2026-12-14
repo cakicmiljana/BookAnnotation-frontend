@@ -318,9 +318,14 @@ mat-icon  {
   border-color: var(--accent);
 }
 
-.field input[readonly]  {
+.field .locked-value  {
+  border: 1px solid var(--control-line);
+  border-radius: 5px;
+  padding: 11px 12px;
+  min-height: 43px;
   background: var(--surface);
   color: var(--muted);
+  font-weight: 400;
 }
 
 .field-row  {

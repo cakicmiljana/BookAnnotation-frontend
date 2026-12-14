@@ -5,7 +5,7 @@
       <button class="icon-button" [class.active]="showBookmarks" (click)="showBookmarks = !showBookmarks" matTooltip="Bookmarks">
         <mat-icon>collections_bookmark</mat-icon>
       </button>
-      <button class="icon-button type-control" [class.active]="showAppearance" (click)="showAppearance = !showAppearance">
+      <button class="icon-button type-control" [class.active]="showAppearance" (click)="showAppearance = !showAppearance" matTooltip="Reading preferences">
         Aa
       </button>
       <button class="icon-button" [class.active]="bookmarked" (click)="toggleBookmark()" matTooltip="Bookmark">
@@ -72,7 +72,7 @@
         No bookmarks yet. Use the bookmark button in the toolbar to save a page.
       </p>
     </aside>
-    <div class="reader-main">
+    <div class="reader-main" #readerMain>
       <section class="reading-surface" [class.narrow]="readingWidth === 'narrow'" [class.wide]="readingWidth === 'wide'">
         <div *ngIf="focusMode" class="focus-exit">
           <button class="button" (click)="focusMode = false">

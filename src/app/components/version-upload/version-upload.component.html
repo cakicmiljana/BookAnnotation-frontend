@@ -31,12 +31,18 @@
   </p>
   <form #editionForm="ngForm" (ngSubmit)="uploadVersion()">
     <div class="field-row">
-      <label class="field">
-        Book title<input [(ngModel)]="title" name="title" placeholder="Book title" required [readonly]="!!workId">
+      <label *ngIf="!workId" class="field">
+        Book title<input [(ngModel)]="title" name="title" placeholder="Book title" required>
       </label>
-      <label class="field">
-        Author<input [(ngModel)]="author" name="author" placeholder="Author's name" required [readonly]="!!workId">
+      <div *ngIf="workId" class="field">
+        Book title<div class="locked-value">{{ title }}</div>
+      </div>
+      <label *ngIf="!workId" class="field">
+        Author<input [(ngModel)]="author" name="author" placeholder="Author's name" required>
       </label>
+      <div *ngIf="workId" class="field">
+        Author<div class="locked-value">{{ author }}</div>
+      </div>
     </div>
     <div class="field-row">
       <label class="field">

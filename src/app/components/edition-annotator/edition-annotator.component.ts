@@ -1,4 +1,4 @@
-import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -33,6 +33,8 @@ interface ReadingSegment {
     styleUrls: ['./edition-annotator.component.css'], standalone: false
 })
 export class EditionAnnotatorComponent implements OnInit {
+    @ViewChild('readerMain')
+    readerMain: ElementRef<HTMLElement> | undefined;
     edition: Edition | null = null;
     allAnnotations: Annotation[] = [];
     note: Note | undefined;
@@ -231,6 +233,9 @@ export class EditionAnnotatorComponent implements OnInit {
         this.selectionReady = false;
         if (this.currentPage !== previousPage) {
             this.saveReadingPosition();
+            if (this.readerMain) {
+                this.readerMain.nativeElement.scrollTop = 0;
+            }
         }
     }
 
