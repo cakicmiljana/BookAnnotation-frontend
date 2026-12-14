@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, Input } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
@@ -22,7 +22,6 @@ import { VersionUploadComponent } from '../version-upload/version-upload.compone
 export class EditionViewerComponent {
     tab = 'about';
     loadError = false;
-    @Input()
     edition: Edition | null = null;
     versions: Edition[] | null = null;
     routerId: string | null = "";

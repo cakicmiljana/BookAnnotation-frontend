@@ -7,12 +7,12 @@ import { loadLibrary } from 'src/app/store/library/library.actions';
 import { selectLibrary } from 'src/app/store/library/library.selector';
 
 @Component({
-  selector: 'app-version-list',
-  templateUrl: './version-list.component.html',
-  styleUrls: ['./version-list.component.css'],
+  selector: 'app-my-library',
+  templateUrl: './my-library.component.html',
+  styleUrls: ['./my-library.component.css'],
   standalone: false
 })
-export class VersionListComponent {
+export class MyLibraryComponent {
   versions$: Observable<LibraryItem[]>;
 
   constructor(private store: Store<AppState>) {

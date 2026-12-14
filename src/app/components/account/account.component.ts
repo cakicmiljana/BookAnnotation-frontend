@@ -53,9 +53,8 @@ export class AccountComponent implements OnInit {
             theme: this.preferences.theme,
             showHighlights: this.preferences.showHighlights
         };
-        this.preferencesStatus = 'Saving…';
         this.preferencesService.savePreferences(preferences).subscribe({
-            next: () => this.preferencesStatus = 'Saved',
+            next: () => this.preferencesStatus = '',
             error: () => this.preferencesStatus = 'Could not save your preferences'
         });
     }

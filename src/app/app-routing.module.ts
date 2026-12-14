@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { WorkListComponent } from './components/work-list/work-list.component';
-import { VersionListComponent } from './components/version-list/version-list.component';
+import { MyLibraryComponent } from './components/my-library/my-library.component';
 import { AccountComponent } from './components/account/account.component';
 import { EditionPreviewComponent } from './components/edition-preview/edition-preview.component';
 import { EditionViewerComponent } from './components/edition-viewer/edition-viewer.component';
@@ -14,7 +14,7 @@ import { NotesOverviewComponent } from './components/notes-overview/notes-overvi
 import { unsavedNoteGuard } from './components/edition-annotator/unsaved-note.guard';
 const screens: Routes = [
     { path: 'all-books', component: WorkListComponent },
-    { path: 'my-books', component: VersionListComponent },
+    { path: 'my-books', component: MyLibraryComponent },
     { path: 'notes', component: NotesOverviewComponent },
     { path: 'account', component: AccountComponent },
     { path: 'book-preview', component: EditionPreviewComponent },

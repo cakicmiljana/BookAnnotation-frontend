@@ -2,14 +2,14 @@
   <header class="page-heading">
     <div>
       <h1>
-        {{ personal ? 'Your library' : 'Find your next read' }}
+        {{ isMyLibrary ? 'Your library' : 'Find your next read' }}
       </h1>
     </div>
-    <button class="button primary" [class.upload-button]="personal" (click)="upload()">
+    <button class="button primary" [class.upload-button]="isMyLibrary" (click)="upload()">
       <mat-icon>add</mat-icon>Upload a new edition
     </button>
   </header>
-  <article *ngIf="personal && editions?.length" class="featured panel">
+  <article *ngIf="isMyLibrary && editions?.length" class="featured panel">
     <app-work-cover [workId]="editions![0].workId" [title]="editions![0].work.title" [author]="editions![0].work.author">
     </app-work-cover>
     <div class="featured-copy">
@@ -30,9 +30,9 @@
   </article>
   <div class="collection-heading">
     <h2>
-      {{ personal ? 'On your shelves' : 'Browse the collection' }}
+      {{ isMyLibrary ? 'On your shelves' : 'Browse the collection' }}
     </h2>
-    <span class="small muted">{{ totalCount }} {{ personal ? 'editions' : 'works' }}</span>
+    <span class="small muted">{{ totalCount }} {{ isMyLibrary ? 'editions' : 'works' }}</span>
   </div>
   <div class="library-toolbar">
     <label class="input-icon">
@@ -42,7 +42,7 @@
       </button>
     </label>
     <div class="toolbar-options">
-      <label *ngIf="personal" class="sort-label">
+      <label *ngIf="isMyLibrary" class="sort-label">
         Language<select class="sort-select" [(ngModel)]="language" aria-label="Filter editions by language"><option value="">All languages</option><option *ngFor="let item of languages" [value]="item">{{ item }}</option></select>
       </label> <p></p> <p></p> <p></p>
       <label class="sort-label">
@@ -59,11 +59,11 @@
     </div>
   </div>
   <div class="book-grid" [class.list-view]="view === 'list'">
-    <ng-container *ngIf="personal">
+    <ng-container *ngIf="isMyLibrary">
       <app-edition-preview *ngFor="let edition of visibleEditions" [edition]="edition" [compact]="view === 'list'">
       </app-edition-preview>
     </ng-container>
-    <ng-container *ngIf="!personal">
+    <ng-container *ngIf="!isMyLibrary">
       <app-work-preview *ngFor="let work of pagedWorks" [work]="work" [compact]="view === 'list'">
       </app-work-preview>
     </ng-container>
@@ -71,7 +71,7 @@
   <app-empty-state *ngIf="!visibleCount" [title]=" isFiltered ? 'No books on this shelf' : 'Your library is empty'" [message]="isFiltered ? 'Try a different title, author or language.' : 'Hit the explore button to add books to your library. '" [action]="isFiltered ? 'Clear filters' : ''" (actionClick)="clearFilters()">
   </app-empty-state>
   <footer class="library-footer">
-    <div *ngIf="!personal && totalWorkPages > 1" class="work-pagination">
+    <div *ngIf="!isMyLibrary && totalWorkPages > 1" class="work-pagination">
       <button class="button quiet" [disabled]="currentPage === 1" (click)="goToWorkPage(currentPage - 1)">
         <mat-icon>arrow_back</mat-icon>Previous
       </button>

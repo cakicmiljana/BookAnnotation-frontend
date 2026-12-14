@@ -11,11 +11,10 @@ import { VersionUploadComponent } from '../version-upload/version-upload.compone
 export class LibraryViewComponent implements OnInit {
     @Input()
     editions: Edition[] | null = [];
-    // one page of works from the server, used when !personal
     @Input()
     worksPage: WorksPage | null = null;
     @Input()
-    personal = false;
+    isMyLibrary = false;
     // asks the parent to load another page of works
     @Output()
     worksRequest = new EventEmitter<WorksPageRequest>();
@@ -78,28 +77,27 @@ export class LibraryViewComponent implements OnInit {
         window.scrollTo({ top: 0 });
     }
 
-    // called when the filter or sort changes
     onFiltersChange(): void {
         this.currentPage = 1;
         this.requestWorks();
     }
 
     private requestWorks(): void {
-        if (this.personal) {
+        if (this.isMyLibrary) {
             return;
         }
         this.worksRequest.emit({ page: this.currentPage, pageSize: this.worksPerPage, q: this.query, sort: this.sort });
     }
 
     get totalCount(): number {
-        if (this.personal) {
+        if (this.isMyLibrary) {
             return this.editions?.length || 0;
         }
         return this.worksPage?.total || 0;
     }
 
     get visibleCount(): number {
-        if (this.personal) {
+        if (this.isMyLibrary) {
             return this.visibleEditions.length;
         }
         return this.worksPage?.items.length || 0;

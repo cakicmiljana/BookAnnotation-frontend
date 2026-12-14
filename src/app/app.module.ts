@@ -7,7 +7,7 @@ import { provideHttpClient, withInterceptors, withInterceptorsFromDi } from '@an
 import { authInterceptor } from './auth/auth.interceptor';
 import { EditionPreviewComponent } from './components/edition-preview/edition-preview.component';
 import { EditionViewerComponent } from './components/edition-viewer/edition-viewer.component';
-import { VersionListComponent } from './components/version-list/version-list.component';
+import { MyLibraryComponent } from './components/my-library/my-library.component';
 import { MenuToolbarComponent } from './components/menu-toolbar/menu-toolbar.component';
 import { MatIconModule } from '@angular/material/icon';
 import { AccountComponent } from './components/account/account.component';
@@ -50,7 +50,7 @@ import { NotesOverviewComponent } from './components/notes-overview/notes-overvi
         EditionPreviewComponent,
         WorkPreviewComponent,
         EditionViewerComponent,
-        VersionListComponent,
+        MyLibraryComponent,
         MenuToolbarComponent,
         AccountComponent,
         VersionPreviewComponent,

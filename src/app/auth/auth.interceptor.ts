@@ -7,10 +7,7 @@ import { AppState } from '../store/app.state';
 import { logout } from '../store/users/users.action';
 import { authState } from '../store/users/users.selector';
 
-/**
- * Attaches the JWT from the store to every request sent to the backend API,
- * and logs the user out when the backend rejects the token (401).
- */
+//Attaches the JWT from the store to every request sent to the backend API,
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(environment.apiUrl)) {
     return next(req);

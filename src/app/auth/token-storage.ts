@@ -1,6 +1,5 @@
 const TOKEN_KEY = 'auth_token';
 
-// persists the JWT across page reloads
 export const tokenStorage = {
   get(): string | null {
     try {
@@ -33,10 +32,6 @@ export const tokenStorage = {
   },
 };
 
-/**
- * Reads the `exp` claim so an expired token is dropped before the
- * app treats the user as logged in. The backend still verifies the signature.
- */
 function isExpired(token: string): boolean {
   try {
     const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
