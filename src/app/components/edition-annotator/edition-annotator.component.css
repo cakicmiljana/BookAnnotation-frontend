@@ -169,7 +169,8 @@
   align-items:center;
   gap:16px;
   box-shadow:0 10px 32px #302b2820;
-  margin-bottom:20px
+  margin-bottom:20px;
+  cursor:pointer
 }
 
 .selection-colors {

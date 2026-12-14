@@ -11,7 +11,7 @@
       <button class="icon-button" [class.active]="bookmarked" (click)="toggleBookmark()" matTooltip="Bookmark">
         <mat-icon>{{ bookmarked ? 'bookmark' : 'bookmark_border' }}</mat-icon>
       </button>
-      <button class="icon-button" [class.active]="showPanel" (click)="showPanel = !showPanel" matTooltip="Study panel">
+      <button class="icon-button" [class.active]="showPanel" (click)="togglePanel()" matTooltip="Study panel">
         <mat-icon>view_sidebar</mat-icon>
       </button>
     </div>
@@ -52,7 +52,7 @@
       <span>Show highlights</span><input type="checkbox" [ngModel]="showHighlights" (ngModelChange)="showHighlights = $event; savePreferences()">
     </label>
     <label class="check-row">
-      <span>Focus mode</span><input type="checkbox" [(ngModel)]="focusMode">
+      <span>Focus mode</span><input type="checkbox" [ngModel]="focusMode" (ngModelChange)="setFocusMode($event)">
     </label>
     <button class="text-link" (click)="resetAppearance()">
       Reset to defaults
@@ -87,14 +87,14 @@
             {{ edition.work.author }}
           </p>
         </div>
-        <div *ngIf="selectionReady" class="selection-toolbar panel">
+        <div *ngIf="selectionReady" class="selection-toolbar panel" (mousedown)="$event.preventDefault()" (click)="openNewAnnotation()">
           <div class="selection-colors">
             <span *ngFor="let color of colors" [style.background]="color.swatch"></span>
           </div>
-          <button class="text-link" (mousedown)="$event.preventDefault()" (click)="openNewAnnotation()">
+          <button class="text-link">
             <mat-icon>edit_note</mat-icon>Annotate
           </button>
-          <button class="icon-button" (click)="selectionReady = false">
+          <button class="icon-button" (click)="selectionReady = false; $event.stopPropagation()">
             <mat-icon>close</mat-icon>
           </button>
         </div>
@@ -123,7 +123,7 @@
         <h2>
           Study panel
         </h2>
-        <button class="icon-button" (click)="showPanel = false">
+        <button class="icon-button" (click)="closePanel()">
           <mat-icon>close</mat-icon>
         </button>
       </header>

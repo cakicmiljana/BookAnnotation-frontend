@@ -283,6 +283,26 @@ export class EditionAnnotatorComponent implements OnInit {
         return this.showBookmarks && !this.focusMode;
     }
 
+    closePanel(): void {
+        this.showPanel = false;
+        this.editorOpen = false;
+    }
+
+    setFocusMode(on: boolean): void {
+        this.focusMode = on;
+        if (on) {
+            this.editorOpen = false;
+        }
+    }
+
+    togglePanel(): void {
+        if (this.showPanel) {
+            this.closePanel();
+        } else {
+            this.showPanel = true;
+        }
+    }
+
     get studyPanelVisible(): boolean {
         return this.showPanel && !this.focusMode;
     }
