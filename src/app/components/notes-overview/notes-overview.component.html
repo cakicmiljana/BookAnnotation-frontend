@@ -1,13 +1,11 @@
 <section class="page">
   <header class="page-heading">
     <div>
-      <span class="eyebrow">The ideas you take with you</span>
+      <span class="eyebrow">A collection of your book notes and annotations</span>
       <h1>
         Your notebook
       </h1>
-      <p>
-        A collection of observations, questions, and connections.
-      </p>
+      
     </div>
     <span class="notebook-mark"><mat-icon>edit_note</mat-icon></span>
   </header>
@@ -55,7 +53,7 @@
       </h2>
       <span class="edition-label">{{ editionLabel(entry.edition) }}</span>
       <div class="annotation-grid">
-        <a *ngFor="let annotation of shownAnnotations(entry)" class="collected-annotation panel" [routerLink]="['/book-annotator', entry.edition.id]"><span class="chip accent">{{ annotation.tag | titlecase }}</span>
+        <a *ngFor="let annotation of shownAnnotations(entry)" class="collected-annotation panel" [routerLink]="['/book-annotator', entry.edition.id]" [queryParams]="{ annotation: annotation.id, offset: annotation.startOffset }"><span class="chip accent">{{ annotation.tag | titlecase }}</span>
         <blockquote>
           “{{ annotation.excerpt }}”
         </blockquote>

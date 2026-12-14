@@ -99,7 +99,7 @@
           </button>
         </div>
         <div class="book-content" [class.locked]="editorOpen" tabindex="0" [style.font-size.px]="fontSize" [style.line-height]="lineHeight" [style.font-family]="font === 'serif' ? 'var(--serif)' : 'var(--sans)'" (mouseup)="annotateText($event)" (keyup)="annotateText($event)" (touchend)="annotateText($event)">
-          <span *ngFor="let segment of segments; trackBy: trackSegment" [class.annotation]="!!segment.annotation" [style.background-color]="segmentColor(segment)" [attr.title]="segment.annotation?.comment || null" (click)="onHighlightClick(segment.annotation)">{{ segment.text }}</span>
+          <span *ngFor="let segment of segments; trackBy: trackSegment" [class.annotation]="!!segment.annotation" [attr.data-annotation-id]="segment.annotation?.id || null" [style.background-color]="segmentColor(segment)" [attr.title]="segment.annotation?.comment || null" (click)="onHighlightClick(segment.annotation)">{{ segment.text }}</span>
         </div>
         <app-empty-state *ngIf="!pageText" title="This edition has no text yet" message="Choose another edition or upload a reading copy.">
         </app-empty-state>

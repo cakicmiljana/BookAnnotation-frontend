@@ -44,6 +44,7 @@ export class EditionAnnotatorComponent implements OnInit {
     annotationError: string | null = null;
     bookmarks: Bookmark[] = [];
     currentPage = 0;
+    annotationToShow: number | null = null;
     pageSize = 3000;
     totalPages = 0;
     pageStarts: number[] = [0];
@@ -125,8 +126,15 @@ export class EditionAnnotatorComponent implements OnInit {
             this.pageSize = result.edition.pageSize || 3000;
             this.buildPageStarts();
             const libraryItem = result.library.find(item => item.id === result.edition.id);
-            if (libraryItem) {
+            const offsetParam = this.route.snapshot.queryParamMap.get('offset');
+            const annotationParam = this.route.snapshot.queryParamMap.get('annotation');
+            if (offsetParam !== null) {
+                this.currentPage = this.getPageForOffset(Number(offsetParam));
+            } else if (libraryItem) {
                 this.currentPage = this.getPageForOffset(libraryItem.lastPosition);
+            }
+            if (annotationParam !== null) {
+                this.annotationToShow = Number(annotationParam);
             }
             this.setPageText();
             this.saveReadingPosition();
@@ -137,6 +145,11 @@ export class EditionAnnotatorComponent implements OnInit {
 
         this.store.select(selectAnnotations).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(items => {
             this.allAnnotations = items.filter(item => item.editionId === this.edition?.id);
+            const annotationId = this.annotationToShow;
+            if (annotationId !== null && this.allAnnotations.some(item => item.id === annotationId)) {
+                this.annotationToShow = null;
+                setTimeout(() => this.scrollToAnnotation(annotationId));
+            }
         });
         this.store.select(selectAnnotationsError).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(error => {
             this.annotationError = error;
@@ -236,6 +249,16 @@ export class EditionAnnotatorComponent implements OnInit {
             if (this.readerMain) {
                 this.readerMain.nativeElement.scrollTop = 0;
             }
+        }
+    }
+
+    scrollToAnnotation(annotationId: number): void {
+        if (!this.readerMain) {
+            return;
+        }
+        const element = this.readerMain.nativeElement.querySelector('[data-annotation-id="' + annotationId + '"]');
+        if (element) {
+            element.scrollIntoView({ block: 'center' });
         }
     }
 
