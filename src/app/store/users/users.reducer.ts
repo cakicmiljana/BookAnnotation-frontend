@@ -40,6 +40,22 @@ export const userReducer = createReducer(
             error}
     }),
 
+    on(UsersActions.register, (state) => {
+        return { ...state,
+            loading: true,
+            error: null}
+    }),
+
+    on(UsersActions.registerFailure, (state, { error }) => {
+        return {...state,
+            loading: false,
+            error}
+    }),
+
+    on(UsersActions.clearAuthError, (state) => {
+        return { ...state, error: null }
+    }),
+
     on(UsersActions.logout, () => {
         return initialState
     })

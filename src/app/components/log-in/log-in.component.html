@@ -46,6 +46,9 @@
           {{ (loading$ | async) ? 'Logging in…' : 'Log in' }}<mat-icon>arrow_forward</mat-icon>
         </button>
       </form>
+      <p class="login-footnote">
+        New here? <a routerLink="/signup">Create an account</a>
+      </p>
     </div>
   </section>
 </div>

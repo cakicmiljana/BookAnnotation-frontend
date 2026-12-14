@@ -1,0 +1,72 @@
+<div class="login-shell">
+  <section class="login-editorial">
+    <a class="login-brand" routerLink="/login"><mat-icon>auto_stories</mat-icon>analyzer</a>
+    <div class="editorial-copy">
+      <span class="eyebrow">Book annotation platform</span>
+      <h1>
+        Read, comment, <br><i>annotate</i>
+      </h1>
+      <p>
+        Upload books, highlight passages,<br>and keep your notes in one place.
+      </p>
+    </div>
+    <div class="book-composition" aria-hidden="true">
+      <img src="assets/2.jpg" alt=""><img src="assets/1.jpg" alt=""><img src="assets/3.jpg" alt="">
+    </div>
+    <footer>
+      LIBRARY. HIGHLIGHTS. NOTES.
+    </footer>
+  </section>
+  <section class="login-form-area">
+    <div class="login-form-inner">
+      <span class="eyebrow">Sign up</span>
+      <h2>
+        Create an account
+      </h2>
+      <p class="muted">
+        Choose a username and password to start your library.
+      </p>
+      <form #signUpForm="ngForm" (ngSubmit)="signUpForm.valid && passwordsMatch && signUp()">
+        <label class="field">
+          Username<input #usernameModel="ngModel" [(ngModel)]="username" name="username" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_.\-]+" placeholder="3–30 characters">
+        </label>
+        <p *ngIf="usernameModel.invalid && usernameModel.touched" class="field-message">
+          {{ usernameModel.errors?.['pattern'] ? 'Use only letters, digits, _, . and -' : 'Username must be 3–30 characters' }}
+        </p>
+        <label class="field">
+          Email<input #emailModel="ngModel" [(ngModel)]="email" name="email" type="email" autocomplete="email" required email maxlength="254" placeholder="you@example.com">
+        </label>
+        <p *ngIf="emailModel.invalid && emailModel.touched" class="field-message">
+          Enter a valid email address
+        </p>
+        <label class="field">
+          Password
+          <div class="password-input">
+            <input #passwordModel="ngModel" [(ngModel)]="password" name="password" [type]="showPassword ? 'text' : 'password'" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="At least 8 characters">
+            <button type="button" class="icon-button" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'" (click)="showPassword = !showPassword">
+              <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </div>
+        </label>
+        <p *ngIf="passwordModel.invalid && passwordModel.touched" class="field-message">
+          Password must be 8–72 characters
+        </p>
+        <label class="field">
+          Confirm password<input #confirmModel="ngModel" [(ngModel)]="confirmPassword" name="confirmPassword" [type]="showPassword ? 'text' : 'password'" autocomplete="new-password" required placeholder="Repeat your password">
+        </label>
+        <p *ngIf="confirmModel.touched && !passwordsMatch" class="field-message">
+          Passwords do not match
+        </p>
+        <div *ngIf="(error$ | async) as error" class="status error" role="alert">
+          <mat-icon>error_outline</mat-icon>{{ error }}
+        </div>
+        <button class="button primary login-submit" type="submit" [disabled]="!signUpForm.valid || !passwordsMatch || (loading$ | async)">
+          {{ (loading$ | async) ? 'Creating account…' : 'Create account' }}<mat-icon>arrow_forward</mat-icon>
+        </button>
+      </form>
+      <p class="login-footnote">
+        Already have an account? <a routerLink="/login">Log in</a>
+      </p>
+    </div>
+  </section>
+</div>

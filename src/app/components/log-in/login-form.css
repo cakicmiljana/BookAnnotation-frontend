@@ -40,10 +40,25 @@
 }
 
 .login-footnote {
-  font:italic 16px var(--serif);
+  font:13px var(--sans);
   text-align:center;
-  margin-top:48px;
-  color:#9e8f80
+  margin-top:40px;
+  padding-top:24px;
+  border-top:1px solid var(--line);
+  color:var(--muted)
+}
+
+.login-footnote a {
+  margin-left:4px;
+  font-weight:600;
+  color:var(--accent);
+  text-decoration:underline;
+  text-decoration-thickness:2px;
+  text-underline-offset:4px
+}
+
+.login-footnote a:hover {
+  color:var(--accent-hover)
 }
 
 .status.error {

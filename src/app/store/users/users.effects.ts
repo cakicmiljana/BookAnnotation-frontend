@@ -30,6 +30,25 @@ export class UsersEffects {
     )
   );
 
+  register$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UsersActions.register),
+      switchMap(({ username, email, password }) =>
+        this.authService.register(username, email, password).pipe(
+          map((response) =>
+            UsersActions.loginSuccess({
+              user: response.user,
+              token: response.token,
+            })
+          ),
+          catchError((error) =>
+            of(UsersActions.registerFailure({ error: error.message }))
+          )
+        )
+      )
+    )
+  );
+
   loginSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UsersActions.loginSuccess),

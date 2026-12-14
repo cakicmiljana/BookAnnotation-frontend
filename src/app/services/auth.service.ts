@@ -24,4 +24,17 @@ export class AuthService {
         })
       );
   }
+
+  register(username: string, email: string, password: string): Observable<LoginResponse> {
+    return this.httpClient
+      .post<LoginResponse>(`${environment.apiUrl}/auth/register`, { username, email, password })
+      .pipe(
+        catchError((error: HttpErrorResponse) => {
+          const message =
+            error.status === 0 ? 'Host unreachable.'
+            : error.error?.message ?? 'Sign up failed';
+          return throwError(() => new Error(Array.isArray(message) ? message.join(', ') : message));
+        })
+      );
+  }
 }

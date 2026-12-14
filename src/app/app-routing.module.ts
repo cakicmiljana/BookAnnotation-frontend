@@ -7,6 +7,7 @@ import { EditionPreviewComponent } from './components/edition-preview/edition-pr
 import { EditionViewerComponent } from './components/edition-viewer/edition-viewer.component';
 import { EditionAnnotatorComponent } from './components/edition-annotator/edition-annotator.component';
 import { LogInComponent } from './components/log-in/log-in.component';
+import { SignUpComponent } from './components/sign-up/sign-up.component';
 import { authGuard } from './auth/auth.guard';
 import { guestGuard } from './auth/guest.guard';
 import { NotesOverviewComponent } from './components/notes-overview/notes-overview.component';
@@ -25,6 +26,7 @@ const routes: Routes = [
     { path: '', redirectTo: '/login', pathMatch: 'full' },
     ...screens.map(screen => ({ ...screen, canActivate: [authGuard] })),
     { path: 'login', component: LogInComponent, canActivate: [guestGuard] },
+    { path: 'signup', component: SignUpComponent, canActivate: [guestGuard] },
     { path: '**', redirectTo: '/login' }
 ];
 @NgModule({

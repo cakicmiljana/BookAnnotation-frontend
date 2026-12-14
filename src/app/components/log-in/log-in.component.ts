@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { UsersService } from 'src/app/services/users.service';
 import { AppState } from 'src/app/store/app.state';
-import { login } from 'src/app/store/users/users.action';
+import { clearAuthError, login } from 'src/app/store/users/users.action';
 import { selectAuthError, selectIsLoggedIn, selectLoading } from 'src/app/store/users/users.selector';
 @Component({
     selector: 'app-log-in',
@@ -11,7 +11,7 @@ import { selectAuthError, selectIsLoggedIn, selectLoading } from 'src/app/store/
     styleUrls: ['./log-in.component.css', './login-form.css'],
     standalone: false
 })
-export class LogInComponent {
+export class LogInComponent implements OnInit {
     username = '';
     password = '';
     showPassword = false;
@@ -21,7 +21,11 @@ export class LogInComponent {
     
     constructor(private router: Router, private store: Store<AppState>) {
     }
-    
+
+    ngOnInit(): void {
+        this.store.dispatch(clearAuthError());
+    }
+
     login() {
         this.store.dispatch(login({ username: this.username, password: this.password }));
     }

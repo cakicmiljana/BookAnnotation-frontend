@@ -20,6 +20,7 @@ import { FormsModule } from '@angular/forms';
 import { AccountUpdateComponent } from './components/account-update/account-update.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { LogInComponent } from './components/log-in/log-in.component';
+import { SignUpComponent } from './components/sign-up/sign-up.component';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -56,7 +57,8 @@ import { NotesOverviewComponent } from './components/notes-overview/notes-overvi
         EditionAnnotatorComponent,
         VersionUploadComponent,
         AccountUpdateComponent,
-        LogInComponent
+        LogInComponent,
+        SignUpComponent
     ],
     bootstrap: [AppComponent],
     imports: [BrowserModule,
