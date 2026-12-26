@@ -1,5 +1,8 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { Passage } from '../../models/passage';
+import { SearchService } from '../../services/search.service';
 
 @Component({
     selector: 'app-edition-search',
@@ -7,32 +10,46 @@ import { Passage } from '../../models/passage';
     styleUrls: ['./edition-search.component.css'],
     standalone: false
 })
-export class EditionSearchComponent implements OnChanges {
+export class EditionSearchComponent implements OnChanges, OnDestroy {
+    @Input()
+    editionId = 0;
     @Input()
     content = '';
     @Input()
     title = '';
     @Input()
     language = '';
+    @Input()
+    indexingStatus = '';
     @Output()
     openPassage = new EventEmitter<Passage>();
     @Output()
     analyzePassage = new EventEmitter<Passage>();
     query = '';
+    submittedQuery = '';
     mode = 'semantic';
     scope = 'all';
     submitted = false;
+    loading = false;
+    error = '';
     paragraphs: Passage[] = [];
     results: Passage[] = [];
     visibleCount = 20;
     passageLength = 360;
+    semanticLimit = 10;
+    private request: Subscription | null = null;
+
+    constructor(private searchService: SearchService) { }
 
     ngOnChanges(): void {
         this.query = '';
         this.scope = 'all';
-        this.submitted = false;
         this.paragraphs = this.getParagraphs();
-        this.updateResults();
+        this.resetResults();
+    }
+
+    ngOnDestroy(): void {
+        this.request?.unsubscribe();
     }
 
     getParagraphs(): Passage[] {
@@ -42,44 +59,85 @@ export class EditionSearchComponent implements OnChanges {
             const offset = this.content.indexOf(text, position);
             position = offset + text.length;
             if (text.trim()) {
-                paragraphs.push({ text, offset });
+                paragraphs.push({ text, offset, endOffset: position });
             }
         }
         return paragraphs;
     }
 
+    resetResults(): void {
+        this.request?.unsubscribe();
+        this.submitted = false;
+        this.loading = false;
+        this.error = '';
+        this.results = [];
+        this.visibleCount = 20;
+    }
+
     search(): void {
+        const query = this.query.trim();
+        if (!query) {
+            return;
+        }
+        this.resetResults();
         this.submitted = true;
-        this.updateResults();
+        this.submittedQuery = query;
+        if (this.mode === 'semantic') {
+            this.searchByMeaning();
+        } else {
+            this.results = this.findExactMatches();
+        }
+    }
+
+    searchByMeaning(): void {
+        this.loading = true;
+        this.request = this.searchService.searchByMeaning(this.editionId, this.submittedQuery, this.semanticLimit).subscribe({
+            next: response => {
+                this.loading = false;
+                this.results = response.results;
+            },
+            error: (error: HttpErrorResponse) => {
+                this.loading = false;
+                this.error = this.getErrorMessage(error.status);
+            }
+        });
+    }
+
+    getErrorMessage(status: number): string {
+        if (status === 409 && this.indexingStatus === 'failed') {
+            return 'This edition could not be prepared for semantic search. You can still search for exact text.';
+        }
+        if (status === 409) {
+            return 'This edition is still being prepared for semantic search. Try again in a few minutes, or search for exact text.';
+        }
+        if (status === 429) {
+            return 'Too many searches in a short time. Wait a minute and try again.';
+        }
+        return 'Semantic search is unavailable right now. Try again later, or search for exact text.';
     }
 
     setMode(mode: string): void {
         this.mode = mode;
-        this.submitted = false;
-        this.updateResults();
+        this.resetResults();
+    }
+
+    changeScope(): void {
+        if (this.submitted) {
+            this.search();
+        }
     }
 
     clearSearch(): void {
         this.query = '';
-        this.submitted = false;
-        this.updateResults();
+        this.resetResults();
     }
 
-    updateResults(): void {
-        this.visibleCount = 20;
+    findExactMatches(): Passage[] {
         let paragraphs = this.paragraphs;
         if (this.scope === 'opening') {
             paragraphs = paragraphs.slice(0, 1);
         }
-        if (this.submitted && this.mode === 'exact') {
-            this.results = this.findExactMatches(paragraphs);
-        } else {
-            this.results = paragraphs.slice(0, 5).map(paragraph => this.cutPassage(paragraph, 0));
-        }
-    }
-
-    findExactMatches(paragraphs: Passage[]): Passage[] {
-        const query = this.query.trim().toLowerCase();
+        const query = this.submittedQuery.toLowerCase();
         const matches: Passage[] = [];
         for (const paragraph of paragraphs) {
             const index = paragraph.text.toLowerCase().indexOf(query);
@@ -96,22 +154,21 @@ export class EditionSearchComponent implements OnChanges {
     }
 
     cutPassage(paragraph: Passage, start: number): Passage {
-        return {
-            text: paragraph.text.slice(start, start + this.passageLength),
-            offset: paragraph.offset + start
-        };
+        const text = paragraph.text.slice(start, start + this.passageLength);
+        const offset = paragraph.offset + start;
+        return { text, offset, endOffset: offset + text.length };
     }
 
     highlight(text: string): { before: string; match: string; after: string } {
-        const query = this.query.trim();
-        const index = text.toLowerCase().indexOf(query.toLowerCase());
-        if (!query || index === -1) {
+        const index = text.toLowerCase().indexOf(this.submittedQuery.toLowerCase());
+        if (this.mode === 'semantic' || index === -1) {
             return { before: text, match: '', after: '' };
         }
+        const end = index + this.submittedQuery.length;
         return {
             before: text.slice(0, index),
-            match: text.slice(index, index + query.length),
-            after: text.slice(index + query.length)
+            match: text.slice(index, end),
+            after: text.slice(end)
         };
     }
 }

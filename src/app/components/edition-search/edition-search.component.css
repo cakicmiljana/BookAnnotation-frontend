@@ -56,12 +56,6 @@
   font-size:11px
 }
 
-.preview-label mat-icon {
-  font-size:13px!important;
-  width:13px!important;
-  height:13px!important
-}
-
 .passage-result {
   display:flex;
   gap:22px;

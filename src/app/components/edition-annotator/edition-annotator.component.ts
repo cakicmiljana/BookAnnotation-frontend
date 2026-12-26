@@ -345,9 +345,8 @@ export class EditionAnnotatorComponent implements OnInit {
             boundaries.add(Math.min(end, Math.max(start, this.selectedEnd)));
         }
         if (this.activePassage) {
-            const passageEnd = this.activePassage.offset + this.activePassage.text.length;
             boundaries.add(Math.min(end, Math.max(start, this.activePassage.offset)));
-            boundaries.add(Math.min(end, Math.max(start, passageEnd)));
+            boundaries.add(Math.min(end, Math.max(start, this.activePassage.endOffset)));
         }
         const points = [...boundaries].sort((a, b) => a - b);
 
@@ -368,8 +367,7 @@ export class EditionAnnotatorComponent implements OnInit {
         if (!this.activePassage) {
             return false;
         }
-        const passageEnd = this.activePassage.offset + this.activePassage.text.length;
-        return offset >= this.activePassage.offset && offset < passageEnd;
+        return offset >= this.activePassage.offset && offset < this.activePassage.endOffset;
     }
 
     get analysisPassage(): string {
@@ -377,7 +375,7 @@ export class EditionAnnotatorComponent implements OnInit {
             return this.selectedText;
         }
         if (this.activePassage) {
-            return this.activePassage.text;
+            return this.fullContent.slice(this.activePassage.offset, this.activePassage.endOffset);
         }
         return this.pageText.trim().split(/\n\s*\n/)[0];
     }

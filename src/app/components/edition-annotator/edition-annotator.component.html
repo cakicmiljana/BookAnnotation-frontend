@@ -81,7 +81,7 @@
       </p>
     </aside>
     <div class="reader-main" #readerMain>
-      <app-edition-search [hidden]="mode !== 'search'" [content]="fullContent" [title]="edition.work.title" [language]="edition.language" (openPassage)="openPassage($event)" (analyzePassage)="analyzePassage($event)">
+      <app-edition-search [hidden]="mode !== 'search'" [editionId]="edition.id" [content]="fullContent" [title]="edition.work.title" [language]="edition.language" [indexingStatus]="edition.indexingStatus" (openPassage)="openPassage($event)" (analyzePassage)="analyzePassage($event)">
       </app-edition-search>
       <section *ngIf="mode === 'read'" class="reading-surface" [class.narrow]="readingWidth === 'narrow'" [class.wide]="readingWidth === 'wide'">
         <div *ngIf="focusMode" class="focus-exit">

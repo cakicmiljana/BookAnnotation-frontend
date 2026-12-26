@@ -8,9 +8,9 @@
   </p>
   <form class="search-form" (ngSubmit)="search()">
     <label class="input-icon">
-      <mat-icon>search</mat-icon><input [(ngModel)]="query" name="query" [placeholder]="mode === 'semantic' ? 'An idea, a theme, a question…' : 'A word or phrase in this book…'">
+      <mat-icon>search</mat-icon><input [(ngModel)]="query" name="query" maxlength="200" [placeholder]="mode === 'semantic' ? 'An idea, a theme, a question…' : 'A word or phrase in this book…'">
     </label>
-    <button class="button primary" type="submit" [disabled]="!query.trim()">
+    <button class="button primary" type="submit" [disabled]="!query.trim() || loading">
       Find passages<mat-icon>arrow_forward</mat-icon>
     </button>
   </form>
@@ -23,14 +23,22 @@
         Exact text
       </button>
     </div>
-    <select class="control" [(ngModel)]="scope" (ngModelChange)="updateResults()">
+    <select *ngIf="mode === 'exact'" class="control" [(ngModel)]="scope" (ngModelChange)="changeScope()">
       <option value="all">All locations in this book</option>
       <option value="opening">Opening passage</option>
     </select>
   </div>
-  <div class="search-summary">
-    <span>{{ submitted && mode === 'exact' ? results.length + ' matching passages' : 'Example passages' }}</span>
-    <span class="preview-label"><mat-icon>info_outline</mat-icon>{{ mode === 'semantic' ? 'Semantic search preview · sample results' : 'Exact text search' }}</span>
+  <p *ngIf="!submitted && mode === 'semantic' && indexingStatus === 'pending'" class="status">
+    This edition may still be preparing for semantic search. Exact text search already works.
+  </p>
+  <p *ngIf="loading" class="status">
+    Searching the book…
+  </p>
+  <p *ngIf="error" class="status error">
+    {{ error }}
+  </p>
+  <div *ngIf="results.length" class="search-summary">
+    <span>{{ mode === 'semantic' ? 'Closest passages' : results.length + ' matching passages' }}</span>
   </div>
   <article class="passage-result" *ngFor="let result of results.slice(0, visibleCount); let i = index">
     <div class="result-number">
@@ -54,7 +62,7 @@
   <button *ngIf="results.length > visibleCount" class="button show-more" (click)="visibleCount = visibleCount + 20">
     Show more
   </button>
-  <app-empty-state *ngIf="!results.length" icon="search_off" title="No passages found" message="Try a shorter phrase or explore an idea with semantic search." action="Clear search" (actionClick)="clearSearch()">
+  <app-empty-state *ngIf="submitted && !loading && !error && !results.length" icon="search_off" title="No passages found" message="Try a shorter phrase or explore an idea with semantic search." action="Clear search" (actionClick)="clearSearch()">
   </app-empty-state>
   <p class="search-footnote">
     <mat-icon>lock_outline</mat-icon>Passage search stays within this book and edition.

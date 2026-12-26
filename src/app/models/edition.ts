@@ -10,5 +10,6 @@ export interface Edition {
     pageSize: number;
     contentLength: number;
     uploadedByMe: boolean;
+    indexingStatus: string;
     createdAt: string;
 }
