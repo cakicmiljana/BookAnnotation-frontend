@@ -40,12 +40,18 @@ import { WorkCoverComponent } from './components/work-cover/work-cover.component
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 import { LibraryViewComponent } from './components/library-view/library-view.component';
 import { NotebookComponent } from './components/notebook/notebook.component';
+import { EditionSearchComponent } from './components/edition-search/edition-search.component';
+import { PassageAnalysisComponent } from './components/passage-analysis/passage-analysis.component';
+import { ResearchToolsComponent } from './components/research-tools/research-tools.component';
 @NgModule({ declarations: [
         AppComponent,
         WorkCoverComponent,
         EmptyStateComponent,
         LibraryViewComponent,
         NotebookComponent,
+        EditionSearchComponent,
+        PassageAnalysisComponent,
+        ResearchToolsComponent,
         WorkListComponent,
         EditionPreviewComponent,
         WorkPreviewComponent,

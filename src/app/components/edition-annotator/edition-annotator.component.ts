@@ -14,6 +14,7 @@ import { Edition } from '../../models/edition';
 import { Annotation, AnnotationInput } from '../../models/annotation';
 import { Note } from '../../models/note';
 import { Bookmark } from '../../models/bookmark';
+import { Passage } from '../../models/passage';
 import { ReadingPreferences } from '../../models/reading-preferences';
 import { EditionsService } from '../../services/editions.service';
 import { PreferencesService } from '../../services/preferences.service';
@@ -26,6 +27,7 @@ interface ReadingSegment {
     text: string;
     annotation?: Annotation;
     isDraft: boolean;
+    isMatch: boolean;
 }
 
 @Component({
@@ -54,7 +56,9 @@ export class EditionAnnotatorComponent implements OnInit {
     selectedStart = 0;
     selectedEnd = 0;
     selectedAnnotation: Annotation | null = null;
-    panel: 'annotations' | 'notes' = 'annotations';
+    mode: 'read' | 'search' = 'read';
+    panel: 'annotations' | 'notes' | 'analysis' = 'annotations';
+    activePassage: Passage | null = null;
     showPanel = true;
     showBookmarks = false;
     showAppearance = false;
@@ -82,7 +86,14 @@ export class EditionAnnotatorComponent implements OnInit {
 
     ngOnInit(): void {
         this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+            const mode = params.get('mode');
             const panel = params.get('panel');
+            if (mode === 'search') {
+                this.openSearch();
+            }
+            if (mode === 'analysis') {
+                this.openAnalysis();
+            }
             if (panel === 'notes') {
                 this.panel = panel;
                 this.showPanel = true;
@@ -117,6 +128,7 @@ export class EditionAnnotatorComponent implements OnInit {
             this.editorOpen = false;
             this.selectionReady = false;
             this.selectedText = '';
+            this.activePassage = null;
             if (!result) {
                 this.edition = null;
                 return;
@@ -280,7 +292,7 @@ export class EditionAnnotatorComponent implements OnInit {
     }
 
     get bookmarksPanelVisible(): boolean {
-        return this.showBookmarks && !this.focusMode;
+        return this.showBookmarks && !this.focusMode && this.mode === 'read';
     }
 
     closePanel(): void {
@@ -304,7 +316,7 @@ export class EditionAnnotatorComponent implements OnInit {
     }
 
     get studyPanelVisible(): boolean {
-        return this.showPanel && !this.focusMode;
+        return this.showPanel && !this.focusMode && this.mode === 'read';
     }
 
     trackSegment(index: number): number {
@@ -332,6 +344,11 @@ export class EditionAnnotatorComponent implements OnInit {
             boundaries.add(Math.min(end, Math.max(start, this.selectedStart)));
             boundaries.add(Math.min(end, Math.max(start, this.selectedEnd)));
         }
+        if (this.activePassage) {
+            const passageEnd = this.activePassage.offset + this.activePassage.text.length;
+            boundaries.add(Math.min(end, Math.max(start, this.activePassage.offset)));
+            boundaries.add(Math.min(end, Math.max(start, passageEnd)));
+        }
         const points = [...boundaries].sort((a, b) => a - b);
 
         const segments: ReadingSegment[] = [];
@@ -340,10 +357,79 @@ export class EditionAnnotatorComponent implements OnInit {
             segments.push({
                 text: this.fullContent.slice(point, points[i + 1]),
                 annotation: annotations.find(item => item.startOffset <= point && item.endOffset > point),
-                isDraft: this.draftOpen && this.selectedStart <= point && this.selectedEnd > point
+                isDraft: this.draftOpen && this.selectedStart <= point && this.selectedEnd > point,
+                isMatch: this.isInActivePassage(point)
             });
         }
         return segments;
+    }
+
+    isInActivePassage(offset: number): boolean {
+        if (!this.activePassage) {
+            return false;
+        }
+        const passageEnd = this.activePassage.offset + this.activePassage.text.length;
+        return offset >= this.activePassage.offset && offset < passageEnd;
+    }
+
+    get analysisPassage(): string {
+        if (this.selectedText) {
+            return this.selectedText;
+        }
+        if (this.activePassage) {
+            return this.activePassage.text;
+        }
+        return this.pageText.trim().split(/\n\s*\n/)[0];
+    }
+
+    openSearch(): void {
+        this.mode = 'search';
+        this.focusMode = false;
+        this.showAppearance = false;
+        this.selectionReady = false;
+        if (this.readerMain) {
+            this.readerMain.nativeElement.scrollTop = 0;
+        }
+    }
+
+    openAnalysis(): void {
+        this.mode = 'read';
+        this.panel = 'analysis';
+        this.showPanel = true;
+        this.focusMode = false;
+        this.showAppearance = false;
+        this.selectionReady = false;
+    }
+
+    openPassage(passage: Passage): void {
+        this.activePassage = passage;
+        this.selectedText = '';
+        this.editorOpen = false;
+        this.mode = 'read';
+        this.goToPage(this.getPageForOffset(passage.offset));
+        setTimeout(() => this.scrollToActivePassage());
+    }
+
+    scrollToActivePassage(): void {
+        if (!this.readerMain) {
+            return;
+        }
+        const element = this.readerMain.nativeElement.querySelector('.search-match');
+        if (element) {
+            element.scrollIntoView({ block: 'center' });
+        }
+    }
+
+    analyzePassage(passage: Passage): void {
+        this.openPassage(passage);
+        this.openAnalysis();
+    }
+
+    addAnalysisToNote(text: string): void {
+        if (this.noteContent) {
+            this.noteContent += '\n\n';
+        }
+        this.noteContent += text;
     }
 
     get draftOpen(): boolean {

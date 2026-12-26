@@ -26,6 +26,7 @@
       </div>
     </div>
   </div>
+  <app-research-tools class="book-research" [editionId]="edition.id"></app-research-tools>
   <nav class="tabs" aria-label="Book details">
     <button [class.active]="tab === 'about'" (click)="tab = 'about'">
       About this book
@@ -44,6 +45,7 @@
       <p class="muted">
         Read an existing edition of this book or upload your own version to read and annotate.
       </p>
+      <a class="text-link" [routerLink]="['/book-annotator', edition.id]" [queryParams]="{mode: 'search'}"><mat-icon>search</mat-icon>Search inside this book</a>
     </article>
     <aside class="book-facts">
       <dl>

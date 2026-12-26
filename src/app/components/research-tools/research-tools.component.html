@@ -1,0 +1,7 @@
+<nav class="research-tools">
+  <a *ngFor="let tool of tools" class="research-tool" [routerLink]="['/book-annotator', editionId]" [queryParams]="{mode: tool.mode}">
+    <span class="tool-icon"><mat-icon>{{ tool.icon }}</mat-icon></span>
+    <span class="tool-copy"><strong>{{ tool.title }}</strong><span>{{ tool.description }}</span></span>
+    <mat-icon class="tool-arrow">arrow_forward</mat-icon>
+  </a>
+</nav>

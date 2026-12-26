@@ -38,6 +38,10 @@
   margin:22px 0
 }
 
+.book-research {
+  margin-bottom:32px
+}
+
 .about-layout {
   display:grid;
   grid-template-columns:1.5fr 1fr;

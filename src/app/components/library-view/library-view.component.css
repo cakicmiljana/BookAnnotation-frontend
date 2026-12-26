@@ -34,6 +34,9 @@
 }
 
 .featured-aside {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
   margin-left:auto;
   border-left:1px solid var(--line);
   padding:15px 0 15px 42px;

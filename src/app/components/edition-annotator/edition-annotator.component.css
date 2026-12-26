@@ -31,6 +31,35 @@
   white-space:nowrap
 }
 
+.reader-mode-switch {
+  display:flex;
+  gap:5px;
+  margin-left:26px
+}
+
+.reader-mode-switch button {
+  display:flex;
+  gap:5px;
+  align-items:center;
+  padding:8px 12px;
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-size:11px;
+  border-radius:4px
+}
+
+.reader-mode-switch .active {
+  background:var(--accent-soft);
+  color:var(--accent)
+}
+
+.reader-mode-switch mat-icon {
+  font-size:15px!important;
+  width:15px!important;
+  height:15px!important
+}
+
 .reader-tools {
   margin-left:auto;
   display:flex;
@@ -159,6 +188,30 @@
   margin:0
 }
 
+.search-match {
+  box-shadow:0 0 0 1px var(--accent);
+  background:var(--accent-soft)
+}
+
+.match-notice {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:22px;
+  font-size:10px;
+  color:var(--accent);
+  background:var(--accent-soft);
+  padding:4px 10px;
+  border-radius:4px
+}
+
+.match-notice>span {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-right:auto
+}
+
 .selection-toolbar {
   position:sticky;
   top:16px;
@@ -227,7 +280,8 @@
 
 .study-tabs {
   margin:0 20px;
-  gap:20px
+  gap:10px;
+  align-items:center
 }
 
 .study-tabs button {
@@ -246,6 +300,24 @@
   font-size:13px!important;
   width:13px!important;
   height:13px!important
+}
+
+.study-tabs .analysis-tab {
+  margin-left:auto;
+  padding:9px 12px;
+  gap:6px;
+  border:1px solid var(--accent);
+  border-radius:5px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-size:11px;
+  font-weight:600
+}
+
+.study-tabs .analysis-tab:hover,
+.study-tabs .analysis-tab.active {
+  background:var(--accent);
+  color:var(--paper)
 }
 
 .study-body {

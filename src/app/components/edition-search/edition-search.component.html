@@ -1,0 +1,62 @@
+<section class="edition-search">
+  <span class="eyebrow">Follow an idea through the text</span>
+  <h1>
+    Semantic Search
+  </h1>
+  <p class="muted scope-title">
+    {{ title }} <span>· {{ language }} edition</span>
+  </p>
+  <form class="search-form" (ngSubmit)="search()">
+    <label class="input-icon">
+      <mat-icon>search</mat-icon><input [(ngModel)]="query" name="query" [placeholder]="mode === 'semantic' ? 'An idea, a theme, a question…' : 'A word or phrase in this book…'">
+    </label>
+    <button class="button primary" type="submit" [disabled]="!query.trim()">
+      Find passages<mat-icon>arrow_forward</mat-icon>
+    </button>
+  </form>
+  <div class="search-options">
+    <div class="segmented">
+      <button [class.active]="mode === 'semantic'" (click)="setMode('semantic')">
+        <mat-icon>auto_awesome</mat-icon>Semantic
+      </button>
+      <button [class.active]="mode === 'exact'" (click)="setMode('exact')">
+        Exact text
+      </button>
+    </div>
+    <select class="control" [(ngModel)]="scope" (ngModelChange)="updateResults()">
+      <option value="all">All locations in this book</option>
+      <option value="opening">Opening passage</option>
+    </select>
+  </div>
+  <div class="search-summary">
+    <span>{{ submitted && mode === 'exact' ? results.length + ' matching passages' : 'Example passages' }}</span>
+    <span class="preview-label"><mat-icon>info_outline</mat-icon>{{ mode === 'semantic' ? 'Semantic search preview · sample results' : 'Exact text search' }}</span>
+  </div>
+  <article class="passage-result" *ngFor="let result of results.slice(0, visibleCount); let i = index">
+    <div class="result-number">
+      {{ (i + 1).toString().padStart(2, '0') }}
+    </div>
+    <div class="result-copy">
+      <span class="result-location">{{ title }} <span>· Character {{ result.offset + 1 }}</span></span>
+      <p *ngIf="highlight(result.text) as excerpt">
+        {{ excerpt.before }}<mark *ngIf="excerpt.match">{{ excerpt.match }}</mark>{{ excerpt.after }}
+      </p>
+      <div class="actions result-actions">
+        <button class="text-link" (click)="analyzePassage.emit(result)">
+          <mat-icon>auto_awesome</mat-icon>Analyze
+        </button>
+        <button class="text-link" (click)="openPassage.emit(result)">
+          Open passage<mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+    </div>
+  </article>
+  <button *ngIf="results.length > visibleCount" class="button show-more" (click)="visibleCount = visibleCount + 20">
+    Show more
+  </button>
+  <app-empty-state *ngIf="!results.length" icon="search_off" title="No passages found" message="Try a shorter phrase or explore an idea with semantic search." action="Clear search" (actionClick)="clearSearch()">
+  </app-empty-state>
+  <p class="search-footnote">
+    <mat-icon>lock_outline</mat-icon>Passage search stays within this book and edition.
+  </p>
+</section>

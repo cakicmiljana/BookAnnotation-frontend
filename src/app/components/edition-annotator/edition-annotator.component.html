@@ -1,8 +1,16 @@
 <div *ngIf="edition; else readerUnavailable" class="reader-workspace" [class.night]="theme === 'night'" [class.light]="theme === 'light'" [class.focus-mode]="focusMode">
   <header class="reader-toolbar">
     <a class="reader-back" [routerLink]="['/book', edition.id]"><mat-icon>arrow_back</mat-icon></a><span class="toolbar-book">Back to details</span>
+    <div class="reader-mode-switch">
+      <button [class.active]="mode === 'read'" (click)="mode = 'read'">
+        Read
+      </button>
+      <button [class.active]="mode === 'search'" (click)="openSearch()">
+        <mat-icon>manage_search</mat-icon>Semantic Search
+      </button>
+    </div>
     <div class="reader-tools">
-      <button class="icon-button" [class.active]="showBookmarks" (click)="showBookmarks = !showBookmarks" matTooltip="Bookmarks">
+      <button class="icon-button" [class.active]="showBookmarks" [disabled]="mode !== 'read'" (click)="showBookmarks = !showBookmarks" matTooltip="Bookmarks">
         <mat-icon>collections_bookmark</mat-icon>
       </button>
       <button class="icon-button type-control" [class.active]="showAppearance" (click)="showAppearance = !showAppearance" matTooltip="Reading preferences">
@@ -11,7 +19,7 @@
       <button class="icon-button" [class.active]="bookmarked" (click)="toggleBookmark()" matTooltip="Bookmark">
         <mat-icon>{{ bookmarked ? 'bookmark' : 'bookmark_border' }}</mat-icon>
       </button>
-      <button class="icon-button" [class.active]="showPanel" (click)="togglePanel()" matTooltip="Study panel">
+      <button class="icon-button" [class.active]="showPanel" [disabled]="mode !== 'read'" (click)="togglePanel()" matTooltip="Study panel">
         <mat-icon>view_sidebar</mat-icon>
       </button>
     </div>
@@ -73,7 +81,9 @@
       </p>
     </aside>
     <div class="reader-main" #readerMain>
-      <section class="reading-surface" [class.narrow]="readingWidth === 'narrow'" [class.wide]="readingWidth === 'wide'">
+      <app-edition-search [hidden]="mode !== 'search'" [content]="fullContent" [title]="edition.work.title" [language]="edition.language" (openPassage)="openPassage($event)" (analyzePassage)="analyzePassage($event)">
+      </app-edition-search>
+      <section *ngIf="mode === 'read'" class="reading-surface" [class.narrow]="readingWidth === 'narrow'" [class.wide]="readingWidth === 'wide'">
         <div *ngIf="focusMode" class="focus-exit">
           <button class="button" (click)="focusMode = false">
             <mat-icon>fullscreen_exit</mat-icon>Leave focus mode
@@ -87,6 +97,15 @@
             {{ edition.work.author }}
           </p>
         </div>
+        <div *ngIf="activePassage" class="match-notice">
+          <span><mat-icon>search</mat-icon>Passage from your search</span>
+          <button class="text-link" (click)="openSearch()">
+            Back to results
+          </button>
+          <button class="icon-button" (click)="activePassage = null">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
         <div *ngIf="selectionReady" class="selection-toolbar panel" (mousedown)="$event.preventDefault()" (click)="openNewAnnotation()">
           <div class="selection-colors">
             <span *ngFor="let color of colors" [style.background]="color.swatch"></span>
@@ -94,12 +113,15 @@
           <button class="text-link">
             <mat-icon>edit_note</mat-icon>Annotate
           </button>
+          <button class="button primary" (click)="openAnalysis(); $event.stopPropagation()">
+            <mat-icon>auto_awesome</mat-icon>Analyze with AI
+          </button>
           <button class="icon-button" (click)="selectionReady = false; $event.stopPropagation()">
             <mat-icon>close</mat-icon>
           </button>
         </div>
         <div class="book-content" [class.locked]="editorOpen" tabindex="0" [style.font-size.px]="fontSize" [style.line-height]="lineHeight" [style.font-family]="font === 'serif' ? 'var(--serif)' : 'var(--sans)'" (mouseup)="annotateText($event)" (keyup)="annotateText($event)" (touchend)="annotateText($event)">
-          <span *ngFor="let segment of segments; trackBy: trackSegment" [class.annotation]="!!segment.annotation" [attr.data-annotation-id]="segment.annotation?.id || null" [style.background-color]="segmentColor(segment)" [attr.title]="segment.annotation?.comment || null" (click)="onHighlightClick(segment.annotation)">{{ segment.text }}</span>
+          <span *ngFor="let segment of segments; trackBy: trackSegment" [class.annotation]="!!segment.annotation" [class.search-match]="segment.isMatch" [attr.data-annotation-id]="segment.annotation?.id || null" [style.background-color]="segmentColor(segment)" [attr.title]="segment.annotation?.comment || null" (click)="onHighlightClick(segment.annotation)">{{ segment.text }}</span>
         </div>
         <app-empty-state *ngIf="!pageText" title="This edition has no text yet" message="Choose another edition or upload a reading copy.">
         </app-empty-state>
@@ -134,8 +156,13 @@
         <button [class.active]="panel === 'notes'" (click)="panel = 'notes'">
           Notes
         </button>
+        <button class="analysis-tab" [class.active]="panel === 'analysis'" (click)="panel = 'analysis'">
+          <mat-icon>auto_awesome</mat-icon>AI Analysis
+        </button>
       </div>
       <div class="study-body">
+        <app-passage-analysis *ngIf="panel === 'analysis'" [passage]="analysisPassage" [bookTitle]="edition.work.title" (saveToNotes)="addAnalysisToNote($event)">
+        </app-passage-analysis>
         <ng-container *ngIf="panel === 'annotations'">
           <section *ngIf="editorOpen; else annotationList">
             <div class="actions spread">
