@@ -102,6 +102,19 @@ fieldset {
   margin:24px 0 8px
 }
 
+.analysis-response .interpretation {
+  white-space:pre-line
+}
+
+.follow-up-answer {
+  margin-top:24px;
+  border-top:1px solid var(--line)
+}
+
+.follow-up-status {
+  margin-top:12px
+}
+
 .theme-group {
   margin:20px 0
 }

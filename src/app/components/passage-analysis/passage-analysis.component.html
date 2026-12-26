@@ -14,64 +14,77 @@
   </blockquote>
   <p class="source"><mat-icon>menu_book</mat-icon>{{ bookTitle }}</p>
   <fieldset>
-    <legend>Choose an analysis lens</legend>
+    <legend>What would you like to know?</legend>
     <div class="lenses">
-      <button *ngFor="let item of lenses" [class.active]="lens === item" (click)="selectLens(item)">
-        {{ item }}
+      <button *ngFor="let item of lenses" [class.active]="lens === item.value" (click)="selectLens(item.value)">
+        {{ item.question }}
       </button>
     </div>
   </fieldset>
-  <button class="button primary analyze-button" [disabled]="!passage" (click)="analyze()">
-    <mat-icon>auto_awesome</mat-icon>{{ generated ? 'View another perspective' : 'Analyze passage' }}
+  <p *ngIf="passageTooLong" class="status error">
+    This passage is too long. Select at most {{ maxPassageLength }} characters.
+  </p>
+  <button class="button primary analyze-button" [disabled]="!canAnalyze" (click)="analyze()">
+    <mat-icon>auto_awesome</mat-icon>{{ loading ? 'Analyzing…' : analysis ? 'Analyze again' : 'Analyze passage' }}
   </button>
   <p class="preview-note">
-    <mat-icon>info_outline</mat-icon>Illustrative preview. No AI service is connected.
+    <mat-icon>info_outline</mat-icon>{{ loading ? 'This can take up to a minute.' : 'Written by AI. It can be wrong, so compare it with the text.' }}
   </p>
-  <div *ngIf="generated" class="analysis-response">
-    <span class="chip accent">Example AI response</span>
+  <p *ngIf="error" class="status error">
+    {{ error }}
+  </p>
+  <div *ngIf="analysis" class="analysis-response">
+    <span class="chip accent">AI response</span>
     <h3>
-      {{ lens === 'Themes' ? 'Appearance and inner life' : lens === 'Symbolism' ? 'The meaning within an image' : 'Between observation and interpretation' }}
+      {{ analysis.title }}
     </h3>
-    <p>
-      {{ example }}
-    </p>
+    <p class="interpretation">{{ analysis.interpretation }}</p>
     <div class="theme-group">
       <span class="label">Themes</span>
       <div class="actions">
-        <span class="chip">Perception</span><span class="chip">Identity</span><span class="chip">Desire</span>
+        <span *ngFor="let theme of analysis.themes" class="chip">{{ theme }}</span>
       </div>
     </div>
     <h4>
       Motifs to follow
     </h4>
     <p>
-      Look for repeated images, contrasts, and changes in tone. Consider how their meaning develops elsewhere in this book.
+      {{ analysis.motifs }}
     </p>
     <h4>
       Textual evidence
     </h4>
     <blockquote>
-      {{ passage | slice:0:160 }}{{ passage.length > 160 ? '…' : '' }}
+      {{ analysis.quote }}
     </blockquote>
     <h4>
       A question for your reading
     </h4>
     <p>
-      How might another character describe the same moment?
+      {{ analysis.question }}
     </p>
-    <button class="button save-analysis" (click)="save()">
+    <button class="button save-analysis" [disabled]="saved" (click)="save()">
       <mat-icon>{{ saved ? 'check' : 'note_add' }}</mat-icon>{{ saved ? 'Added to your note draft' : 'Add to book note draft' }}
     </button>
-    <form class="follow-up" (ngSubmit)="followUpSent = true">
+    <div *ngFor="let item of followUps" class="follow-up-answer">
+      <h4>
+        {{ item.question }}
+      </h4>
+      <p class="interpretation">{{ item.answer }}</p>
+    </div>
+    <form class="follow-up" (ngSubmit)="askFollowUp()">
       <label class="field">
-        Follow this thought<input [(ngModel)]="followUp" name="followUp" placeholder="Ask about the passage…">
+        Follow this thought<input [(ngModel)]="followUpQuestion" name="followUpQuestion" maxlength="500" placeholder="Ask about the passage…">
       </label>
-      <button class="icon-button" type="submit" [disabled]="!followUp.trim()">
+      <button class="icon-button" type="submit" [disabled]="!followUpQuestion.trim() || followUpLoading">
         <mat-icon>arrow_forward</mat-icon>
       </button>
     </form>
-    <p *ngIf="followUpSent" class="status">
-      Your question is ready. Follow-up analysis will be available when the AI service is connected.
+    <p *ngIf="followUpLoading" class="status follow-up-status">
+      Thinking about your question…
+    </p>
+    <p *ngIf="followUpError" class="status error follow-up-status">
+      {{ followUpError }}
     </p>
   </div>
 </section>

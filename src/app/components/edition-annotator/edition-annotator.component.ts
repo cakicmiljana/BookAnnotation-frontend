@@ -370,14 +370,20 @@ export class EditionAnnotatorComponent implements OnInit {
         return offset >= this.activePassage.offset && offset < this.activePassage.endOffset;
     }
 
-    get analysisPassage(): string {
+    get analysisPassage(): Passage {
         if (this.selectedText) {
-            return this.selectedText;
+            return this.getPassage(this.selectedStart, this.selectedEnd);
         }
         if (this.activePassage) {
-            return this.fullContent.slice(this.activePassage.offset, this.activePassage.endOffset);
+            return this.getPassage(this.activePassage.offset, this.activePassage.endOffset);
         }
-        return this.pageText.trim().split(/\n\s*\n/)[0];
+        const firstParagraph = this.pageText.trim().split(/\n\s*\n/)[0];
+        const start = this.getPageStart(this.currentPage) + this.pageText.indexOf(firstParagraph);
+        return this.getPassage(start, start + firstParagraph.length);
+    }
+
+    getPassage(offset: number, endOffset: number): Passage {
+        return { text: this.fullContent.slice(offset, endOffset), offset, endOffset };
     }
 
     openSearch(): void {
