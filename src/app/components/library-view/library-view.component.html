@@ -37,8 +37,8 @@
   </div>
   <div class="library-toolbar">
     <label class="input-icon">
-      <mat-icon>search</mat-icon><span class="sr-only">Filter titles or authors</span><input [(ngModel)]="query" (ngModelChange)="currentPage = 1" placeholder="Filter titles or authors…">
-      <button *ngIf="query" class="icon-button" (click)="query = ''; currentPage = 1" aria-label="Clear filter">
+      <mat-icon>search</mat-icon><span class="sr-only">Filter titles or authors</span><input [(ngModel)]="query" (ngModelChange)="onFiltersChange()" placeholder="Filter titles or authors…">
+      <button *ngIf="query" class="icon-button" (click)="query = ''; onFiltersChange()" aria-label="Clear filter">
         <mat-icon>close</mat-icon>
       </button>
     </label>
@@ -47,7 +47,7 @@
         Language<select class="sort-select" [(ngModel)]="language" aria-label="Filter editions by language"><option value="">All languages</option><option *ngFor="let item of languages" [value]="item">{{ item }}</option></select>
       </label> <p></p> <p></p> <p></p>
       <label class="sort-label">
-        Sort by<select class="sort-select" [(ngModel)]="sort" (ngModelChange)="currentPage = 1" aria-label="Sort editions"><option value="title">Title</option><option value="author">Author</option><option value="year">Publication year</option></select>
+        Sort by<select class="sort-select" [(ngModel)]="sort" (ngModelChange)="onFiltersChange()" aria-label="Sort editions"><option value="title">Title</option><option value="author">Author</option><option value="year">Publication year</option></select>
       </label>
       <div class="view-controls">
         <button class="icon-button" [class.active]="view === 'grid'" [attr.aria-pressed]="view === 'grid'" (click)="view = 'grid'" aria-label="Grid view">
