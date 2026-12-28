@@ -161,8 +161,8 @@
         </button>
       </div>
       <div class="study-body">
-        <app-passage-analysis [hidden]="panel !== 'analysis'" [editionId]="edition.id" [passage]="analysisPassage.text" [startOffset]="analysisPassage.offset" [endOffset]="analysisPassage.endOffset" [bookTitle]="edition.work.title" (saveToNotes)="addAnalysisToNote($event)">
-        </app-passage-analysis>
+        <app-edition-analysis [hidden]="panel !== 'analysis'" [editionId]="edition.id" [passage]="analysisPassage.text" [startOffset]="analysisPassage.offset" [endOffset]="analysisPassage.endOffset" [bookTitle]="edition.work.title" (saveToNotes)="addAnalysisToNote($event)">
+        </app-edition-analysis>
         <ng-container *ngIf="panel === 'annotations'">
           <section *ngIf="editorOpen; else annotationList">
             <div class="actions spread">

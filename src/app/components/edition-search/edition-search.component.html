@@ -45,7 +45,6 @@
       {{ (i + 1).toString().padStart(2, '0') }}
     </div>
     <div class="result-copy">
-      <span class="result-location">{{ title }} <span>· Character {{ result.offset + 1 }}</span></span>
       <p *ngIf="highlight(result.text) as excerpt">
         {{ excerpt.before }}<mark *ngIf="excerpt.match">{{ excerpt.match }}</mark>{{ excerpt.after }}
       </p>

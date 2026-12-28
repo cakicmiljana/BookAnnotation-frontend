@@ -6,12 +6,12 @@ import { Analysis, AnalysisRequest, FollowUp } from '../../models/analysis';
 import { AnalysisService } from '../../services/analysis.service';
 
 @Component({
-    selector: 'app-passage-analysis',
-    templateUrl: './passage-analysis.component.html',
-    styleUrls: ['./passage-analysis.component.css'],
+    selector: 'app-edition-analysis',
+    templateUrl: './edition-analysis.component.html',
+    styleUrls: ['./edition-analysis.component.css'],
     standalone: false
 })
-export class PassageAnalysisComponent implements OnChanges, OnDestroy {
+export class EditionAnalysisComponent implements OnChanges, OnDestroy {
     @Input()
     editionId = 0;
     @Input()

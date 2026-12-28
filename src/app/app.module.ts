@@ -41,7 +41,7 @@ import { EmptyStateComponent } from './components/empty-state/empty-state.compon
 import { LibraryViewComponent } from './components/library-view/library-view.component';
 import { NotebookComponent } from './components/notebook/notebook.component';
 import { EditionSearchComponent } from './components/edition-search/edition-search.component';
-import { PassageAnalysisComponent } from './components/passage-analysis/passage-analysis.component';
+import { EditionAnalysisComponent } from './components/edition-analysis/edition-analysis.component';
 import { ResearchToolsComponent } from './components/research-tools/research-tools.component';
 @NgModule({ declarations: [
         AppComponent,
@@ -50,7 +50,7 @@ import { ResearchToolsComponent } from './components/research-tools/research-too
         LibraryViewComponent,
         NotebookComponent,
         EditionSearchComponent,
-        PassageAnalysisComponent,
+        EditionAnalysisComponent,
         ResearchToolsComponent,
         WorkListComponent,
         EditionPreviewComponent,
